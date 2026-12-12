@@ -111,7 +111,58 @@
     render()
   })
 })()
-</script><!-- /language --><title>云海天文钟 · Aether Observatory</title>
+</script><!-- /language --><!-- loading --><style>
+html[data-lab-loading]::before,html[data-lab-loading]::after{
+  position:fixed;inset:0;z-index:2147483647;pointer-events:auto;
+}
+html[data-lab-loading]::before{
+  content:"正在加载案例…";display:grid;place-items:center;padding-top:72px;
+  background:#101619;color:#c6cfcc;font:500 14px system-ui,sans-serif;letter-spacing:.04em;
+  cursor:progress;
+}
+html[data-lab-loading]:lang(en)::before{content:"Loading case…"}
+html[data-lab-loading]::after{
+  content:"";margin:auto;width:32px;height:32px;bottom:36px;
+  border:3px solid #ccedaa30;border-top-color:#ccedaa;border-radius:50%;
+  animation:lab-spin .8s linear infinite;pointer-events:none;
+}
+@keyframes lab-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){html[data-lab-loading]::after{animation:none}}
+</style>
+<script>
+;(() => {
+  const root = document.documentElement
+  let timeout
+  function finish() {
+    clearTimeout(timeout)
+    root.removeAttribute('data-lab-loading')
+    root.removeAttribute('aria-busy')
+  }
+  function start() {
+    root.setAttribute('data-lab-loading', '')
+    root.setAttribute('aria-busy', 'true')
+    clearTimeout(timeout)
+    // 导航被取消或资源请求挂起时，仍可返回和重试。
+    timeout = setTimeout(finish, 20000)
+  }
+  window.addEventListener('pagehide', finish)
+  if (true) {
+    start()
+    window.addEventListener('load', () => {
+      // WebGL 案例在动画循环里绘制，等首帧提交后再露出场景。
+      requestAnimationFrame(() => requestAnimationFrame(finish))
+    }, {once:true})
+  } else {
+    window.addEventListener('click', event => {
+      const link = event.target.closest?.('nav a[data-model]')
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return
+      start()
+    })
+  }
+})()
+</script>
+<!-- /loading --><title>云海天文钟 · Aether Observatory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#293740;background:#dfd5c4;font:13px system-ui;overflow:hidden}
 canvas{position:fixed;inset:0;z-index:-1}header,aside,footer{position:fixed;left:4vw;pointer-events:none}

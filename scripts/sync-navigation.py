@@ -6,10 +6,12 @@ from html import escape, unescape
 
 root = Path(__file__).resolve().parents[1]
 home = root / 'index.html'
-def strip_language(page):
-    return re.sub(r'<!-- language -->.*?<!-- /language -->', '', page, flags=re.S)
 
-catalog = strip_language(home.read_text())
+
+def strip_generated_head(page):
+    return re.sub(r'<!-- (language|loading) -->.*?<!-- /\1 -->', '', page, flags=re.S)
+
+catalog = strip_generated_head(home.read_text())
 specs = {}
 prompts = {}
 dimensions = json.loads((root / 'scripts/dimensions.json').read_text())
@@ -36,6 +38,7 @@ updated = re.sub(r'(<a data-model="([^"]+)" data-effort="([^"]+)" href="cases/([
 scripts = root / 'scripts'
 translations = json.loads((scripts / 'en.json').read_text())
 language = (scripts / 'language.js').read_text()
+loading = (scripts / 'loading.html').read_text()
 
 def language_script(page, folder):
     source = page
@@ -52,6 +55,8 @@ def language_script(page, folder):
 def localize(page, folder):
     # 在浏览器解析标题和正文之前加载译文，保留 charset 在文件开头。
     script = '<!-- language -->' + language_script(page, folder) + '<!-- /language -->'
+    loader = loading.replace('IS_CASE_PAGE', json.dumps(folder != root))
+    script += '<!-- loading -->' + loader + '<!-- /loading -->'
     pos = page.index('<title>')
     return page[:pos] + script + page[pos:]
 
@@ -68,7 +73,7 @@ player = (scripts / 'score.js').read_text()
 existing = {'gravity-maze', 'deep-sea'}
 for path in sorted((root / 'cases').glob('*/index.html')):
     original = path.read_text()
-    page = re.sub(start + '.*?' + end, '', strip_language(original), flags=re.S)
+    page = re.sub(start + '.*?' + end, '', strip_generated_head(original), flags=re.S)
     favicon = '<link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">'
     if favicon not in page:
         page = page.replace('<title>', favicon + '\n<title>', 1)
