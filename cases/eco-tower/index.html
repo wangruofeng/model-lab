@@ -22,7 +22,9 @@ h1{font-weight:600;margin:6px 0 10px}section,dialog{background:var(--panel);bord
 button,select{color:inherit;border:1px solid var(--edge);background:var(--chip);font:inherit;border-radius:8px;padding:9px 12px;transition:.2s}select{flex:1;width:0;cursor:pointer}option{color:#123;background:white}button:hover,button:focus-visible,.tag:hover{color:var(--accent);background:var(--chip);border-color:var(--accent)}
 button.on,#deliver{background:var(--accent);color:#fff;border-color:transparent}.night button.on,.night #deliver{color:#092534}
 hr{border-color:var(--edge);margin:17px 0}input{accent-color:var(--accent);height:6px}
-.tools{margin-top:14px}.tools button{flex:1;font-size:13px}.floor button{padding:8px 11px}.floor select{font-size:13px}
+.tools{margin-top:14px}.tools button{flex:1;font-size:13px}.floor button{padding:8px 11px}.floor-picker{position:relative;flex:1;min-width:0}
+.floor-picker select{appearance:none;width:100%;box-sizing:border-box;font-size:13px;padding-right:32px}
+.floor-picker::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .tag{pointer-events:auto;background:none;border-color:transparent;padding:8px;text-align:left;line-height:1.6;display:block}.tag[hidden]{display:none}.tag small{font-size:11px}.tag em{display:block;font:10px monospace;color:var(--sub);margin-left:24px;letter-spacing:1.5px}.tag i{font:14px system-ui;color:var(--accent);margin-left:9px}
 #detail{font-size:13px;line-height:1.7;margin-top:12px}#detail:empty{display:none}
 aside{bottom:4%}footer{right:20%;font-size:11px}
@@ -35,7 +37,7 @@ dialog{width:min(380px,92vw);background:var(--panel);color:var(--ink)}dialog::ba
 <main><small>HELIX – 15　 /　 ECO TOWER</small><h1>螺旋生态塔</h1><p>15 层　·　90° 扭转　·　3 座空中花园</p>
 <section><label class="row" for="explode">结构拆解 <output id="amount">0%</output></label><input id="explode" type="range" value="0"><hr>
 <div class="row">剖面切割<button id="flip" hidden style="display:none;padding:3px 8px;font-size:12px">⇅ 翻转</button></div>
-<nav><button class="on">关闭</button><button>水平</button><button>垂直</button></nav><input hidden type="range" id="cut" aria-label="剖切位置" value="50"><hr><div class="floor"><button id="prev" aria-label="下一层">−</button><select id="level" aria-label="逐层查看"><option value="0">全楼总览</option></select><button id="next" aria-label="上一层">+</button></div>
+<nav><button class="on">关闭</button><button>水平</button><button>垂直</button></nav><input hidden type="range" id="cut" aria-label="剖切位置" value="50"><hr><div class="floor"><button id="prev" aria-label="下一层">−</button><span class="floor-picker"><select id="level" aria-label="逐层查看"><option value="0">全楼总览</option></select></span><button id="next" aria-label="上一层">+</button></div>
 <div class="tools"><button id="spin">⟳　环绕</button><button id="pause">Ⅱ　暂停</button></div><div id="detail"></div>
 </section></main>
 <aside><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button></aside>
