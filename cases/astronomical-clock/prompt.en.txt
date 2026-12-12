@@ -1,0 +1,20 @@
+Use the latest Three.js via ES modules and an import map in one HTML file. Build a finely crafted industrial 3D scene of a brass astronomical clock floating above a sea of clouds.
+
+Art direction
+- Combine luxury mechanical watch macro photography with the quiet machinery of Studio Ghibli. Avoid cheap, saturated colors.
+- Use brushed antique gold (#C5A059), matte slate (#2A2D34), warm ivory (#F4F1EA) and restrained amber highlights (#FF9E2C).
+- Use the rule of thirds and an initial oblique 35° camera angle. Center the entire subject with generous space around it.
+
+Geometry and alignment
+1. Use procedural noise for an inverted cone of basalt. Embed glowing crystal clusters underneath, with slowly drifting rocks. Add stepped stone terraces and openwork brass railings above.
+2. Build a three-tier clock tower with arched windows, flying buttresses and a lightning rod on its dome. Recess an openwork dial with Roman numerals into the front. Separate the hour, minute and second hands precisely along Z to avoid intersections.
+3. Expose six openwork gears of different radii on the right. Derive center distances and angular velocities from tooth counts so adjacent teeth mesh perfectly in opposite directions.
+
+Materials and lighting
+- Enable ACESFilmicToneMapping and PCFSoftShadowMap.
+- Generate brushed metal normal and roughness maps with Canvas. Distinguish polished brass, aged cast iron and frosted glass by reflectivity.
+- Combine low golden-hour sunlight with cool blue hemisphere light and warm orange point lights inside. Add soft exponential fog and translucent steam particles rising from chimneys.
+
+Interaction
+- Use damped OrbitControls with an angle limit to prevent passing through the ground.
+- Add a minimal frosted-glass panel at top right for real time or 100× speed, day or night lighting and a one-click gear close-up.

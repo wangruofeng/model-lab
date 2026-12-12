@@ -1,0 +1,21 @@
+Build Deep Sea Glow, a meditative 3D installation featuring a colony of immortal jellyfish, in one Three.js HTML file. Generate everything procedurally without external assets.
+
+Art direction
+- Combine the deep stillness of The Blue Planet with minimalist digital installation art.
+- Transition from midnight indigo (#020617) on the seabed to deep ultramarine (#0F172A) above. Blend translucent milky white, aurora cyan (#2DD4BF) and soft violet (#C084FC) on the jellyfish.
+
+Geometry and motion
+1. Use parametric surfaces for a translucent bell with radial grooves, glowing four-leaf-clover gonads, four ruffled oral arms and 24 flowing marginal tentacles.
+2. In a vertex shader or per frame, use an asymmetric sinusoidal rhythm. Contract rapidly for jet propulsion, then relax slowly to glide. Delay the waves in the tentacles relative to the bell.
+3. Surround the main jellyfish with 15 smaller ones of varying sizes and phases. Suggest glowing sea grass and coral silhouettes swaying in the current below.
+
+Lighting
+- Combine Fresnel transparency, bright edges and clear centers with pulsing emission simulating subsurface scattering. Aim for a mix of jelly and glass.
+- Cast translucent diagonal god rays from the surface. Float dim plankton upward at different depths.
+
+Interaction
+- Raycast the pointer to an invisible 3D target that the main jellyfish turns toward and follows gracefully.
+- Click anywhere for a bioelectric pulse. The bell contracts, emits a ring of cyan particles and lights nearby jellyfish in a chain reaction.
+
+Add suitable background music to the video.
+Add more playful interactions and controls, and refine the visuals.

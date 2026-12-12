@@ -30,13 +30,31 @@ def render_spec(match):
     return f'{opening}{title}<div class="case-spec">{model}<span>{effort}</span><small>{status}</small></div>'
 
 updated = re.sub(r'(<a data-model="([^"]+)" data-effort="([^"]+)" href="cases/([^/]+)/index.html"[^>]*>)(.*?</strong>)(?:<div class="case-spec">.*?</div>)?', render_spec, catalog)
+scripts = root / 'scripts'
+translations = json.loads((scripts / 'en.json').read_text())
+language = (scripts / 'language.js').read_text()
+
+def language_script(page, folder):
+    source = page
+    for js in folder.glob('*.js'):
+        source += js.read_text()
+    source = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), source)
+    messages = {k:v for k,v in translations.items() if k in source}
+    prompt = folder / 'prompt.en.txt'
+    def encode(data):
+        return json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
+    code = language.replace('EN_MESSAGES', encode(messages)).replace('EN_PROMPT', encode(prompt.read_text().strip() if prompt.exists() else ''))
+    return '<script>\n' + code + '</script>'
+
+before, after = updated.split('<!-- language -->')
+after = after.split('<!-- /language -->')[1]
+updated = before + '<!-- language -->' + language_script(before, root) + '<!-- /language -->' + after
 if updated != catalog:
     home.write_text(updated)
 
 start, end = '<!-- case-home -->', '<!-- /case-home -->'
 link = '''<a class="case-home" href="../../index.html" aria-label="返回案例首页">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>案例首页</span></a>'''
-scripts = root / 'scripts'
 scores = json.loads((scripts / 'scores.json').read_text())
 toolbar = (scripts / 'toolbar.html').read_text()
 player = (scripts / 'score.js').read_text()
@@ -64,6 +82,7 @@ for path in sorted((root / 'cases').glob('*/index.html')):
     content = content.replace('DIMENSION_TAG', dimension_tag(slug))
     content = content.replace('PROMPT_DISABLED', '' if prompts[slug] else 'disabled')
     content = content.replace('PROMPT_TEXT', escape(prompts[slug]) or '提示词待补充')
+    content += language_script(page + content, path.parent)
     marker = '</body>' if '</body>' in page else '</html>'
     assert marker in page, path
     pos = page.rindex(marker)

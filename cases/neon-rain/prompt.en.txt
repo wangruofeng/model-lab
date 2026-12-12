@@ -1,0 +1,8 @@
+Use Three.js with EffectComposer in one HTML file to create a 3D cyberpunk street corner with holograms on a rainy night.
+
+1. Wet pavement. Use procedural normals and roughness or custom shaders for asphalt with puddles that reflect nearby neon lights. Animate concentric ripples where raindrops land.
+2. Architecture and holograms. Include a vending machine and a building with illuminated signs. Float a translucent rotating geometric hologram or Chinese character sign above the roof, with scanlines and glitch flicker.
+3. Rain and fog. Use a full-screen 3D particle system for wind-driven rain and FogExp2 for depth.
+4. Camera. Allow free mouse control and smooth transitions to three presets. Include an overhead street view, a low view looking up from a puddle and a hologram close-up.
+
+Add more playful interactions and controls, and refine the visuals.

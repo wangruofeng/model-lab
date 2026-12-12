@@ -5324,7 +5324,6 @@ body .case-bar .case-credit{display:flex;align-items:center;gap:12px}
 .case-bar .case-screen{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;border-radius:50%}
 .case-bar .case-screen:focus-visible{outline:2px solid currentColor}
 .case-bar .case-screen svg{width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}
-.case-bar:has(.case-screen) .case-audio{margin-left:auto}
 @media(max-width:560px){
  body .case-bar:has(.case-screen) .case-audio span,body .case-bar:has(.case-screen) .case-home span{display:none}
  body .case-bar:has(.case-screen) .case-credit{left:calc(50% - 20px)}
@@ -5335,11 +5334,43 @@ body.case-immersive .case-bar .case-screen{background:#10161999;color:white;opac
 body.case-immersive .case-bar .case-screen:is(:hover,:focus-visible){opacity:1}
 body.case-immersive .case-bar>:not(.case-screen),
 body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#notice){display:none!important}
+#lab-language{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;font:600 13px system-ui;border-radius:6px;flex-shrink:0}
+#lab-language:focus-visible{outline:2px solid currentColor}
+#lab-language{margin-left:auto}
+#lab-language:hover{background:#ffffff10;color:#cbe8ae}
+@media(max-width:720px){
+ body .case-bar .case-home span,body .case-bar .case-audio span{display:none}
+ body .case-bar .case-home svg{display:block}
+ body .case-bar .case-home,body .case-bar .case-audio,body .case-bar .case-screen,#lab-language{width:34px;padding:0}
+ body .case-bar .case-credit{position:static;transform:none;margin:auto;gap:6px}
+ #lab-language{margin-left:0}
+}
+@media(max-width:410px){
+ body .case-bar .case-credit{font-size:0;gap:0}
+ body .case-bar .case-credit .prompt-open{font-size:12px}
+}
+html:lang(en) body>header h1{letter-spacing:0;font-size:clamp(19px,3vw,36px)}
+html:lang(en) #deck h1{white-space:normal;font-size:min(8vw,12svh);letter-spacing:0}
+html:lang(en) #deck section h2{font-size:min(4vw,7svh);letter-spacing:0}
+@media(max-aspect-ratio:1/1){
+ html:lang(en) #deck section h2{font-size:min(7vw,4.5svh)}
+ html:lang(en) #deck section p{font-size:min(4vw,2.3svh);line-height:1.4}
+}
+html:lang(en) #sea nav button{letter-spacing:0;padding-inline:clamp(6px,2vw,22px)}
+html:lang(en) #sea #hint{letter-spacing:0;font-size:11px}
+html:lang(en) body[data-scene="eco-tower"] main h1{font-size:clamp(22px,2.6vw,38px);letter-spacing:0}
+html:lang(en) body[data-scene="eco-tower"] footer{font-size:10px;letter-spacing:0}
+@media(max-width:370px){html:lang(en) #sea nav button{gap:4px;font-size:12px}}
+@media(min-width:761px) and (max-width:1000px){
+ html:lang(en) body[data-scene="eco-tower"] .tag{font-size:11px;letter-spacing:0;padding-inline:2px}
+ html:lang(en) body[data-scene="eco-tower"] .tag em{letter-spacing:0;font-size:9px}
+}
 </style>
 <div class="case-bar" role="navigation" aria-label="案例导航">
 <a class="case-home" href="../../index.html" aria-label="返回案例首页">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>案例首页</span></a>
 <span class="case-credit">GPT-6.3 Astra · 超高推理<button type="button" class="prompt-open" popovertarget="case-prompt">提示词</button></span>
+<button type="button" id="lab-language" lang="en" title="Switch to English">EN</button>
 <button type="button" class="case-audio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6"/><path d="M7.5 5v14"/><path d="M12 2v20"/><path d="M16.5 6v12"/><path d="M21 9v6"/></svg><span>配乐</span></button>
 
 </div>
@@ -5377,5 +5408,101 @@ body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#no
 })()
 </script>
 
-<!-- /case-home --></body>
+<script>
+;(() => {
+  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "超高推理": "Extra high effort", "音画同步精度": "Audio sync", "水晶天文仪 · Crystal Orrery": "Crystal Orrery", "水晶天文仪": "Crystal Orrery", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "点击播放": "Tap to play", "配乐": "Music", "环绕": "Orbit", "暂停": "Pause", "缩小": "Zoom out", "黄铜刻度环与齿轮绕水晶球旋转，在四次低音节拍上锁止": "Brass rings and gears orbit a crystal sphere and lock on four bass beats", "镜头播放控制": "Playback controls", "（空格）": " (Space)", "播放进度（秒）": "Position (seconds)", "从头播放并开启声音": "Restart with sound", "从头播放": "Restart", "水晶天文仪短片": "Crystal Orrery film", "外环锁止": "Outer lock", "中环锁止": "Middle lock", "内环锁止": "Inner lock", "三环合锁": "All locked", "重播": "Replay", "开启声音": "Unmute", "声音已开": "Sound on", "播放声音": "Play audio", "静音": "Mute", "有声播放": "Play with sound", "退出观影模式": "Exit theater mode", "进入观影模式": "Theater mode", "播放控制": "Playback controls", "播放进度": "Position", "秒": "seconds", "播放": "Play", "天": "days", "自动播放": "Autoplay", "。": "."}
+  const prompt = "Create a cinematic macro 3D render with the realistic industrial aesthetic of Octane and Unreal Engine 5 against a softly misted, muted dark gray-blue studio backdrop. Float a precision clear crystal and brushed brass orrery in the center. Include three concentric rotating graduated brass rings, tiny interlocking gears and suspended beads of liquid mercury inside a highly refractive clear glass sphere.\n\nAt a 35° angle, make an exceptionally smooth 180° macro orbit and dolly in with shallow depth of field. Cool cyan-white side backlighting passes through the sphere, casting rainbow caustics onto the rings.\n\nSound and beat synchronization\nCombine minimal ambient electronic music with high-fidelity physical Foley ASMR. On the deep bass hits at exactly 0, 2, 4 and 6 seconds, the brass rings lock in sequence with crisp metallic clacks, stopping precisely on aligned markings. Each vibration makes the mercury beads touch with a clear crystal wineglass chime. Synchronize sound and picture to the millisecond."
+  const toggle = document.getElementById('lab-language')
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+  }
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+  toggle.addEventListener('click', () => {
+    english = !english
+    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+    render()
+  })
+  render()
+})()
+</script><!-- /case-home --></body>
 </html>

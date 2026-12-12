@@ -7,7 +7,7 @@
 canvas{position:fixed;inset:0;z-index:-1}header,aside,footer{position:fixed;left:4vw;pointer-events:none}
 header{top:6vh}small{font:11px Georgia;letter-spacing:.26em}h1{font:normal clamp(25px,3vw,48px) Georgia,'Songti SC',serif;letter-spacing:.11em;margin:12px 0}
 header:after{content:'';display:block;width:60px;border-top:1px solid}
-aside{pointer-events:auto;top:5vh;left:auto;right:3vw;border:1px solid #ffffff80;border-radius:18px;padding:8px;background:#f9f7ee70;backdrop-filter:blur(16px);box-shadow:0 10px 40px #26384015}
+aside{display:grid;gap:6px;pointer-events:auto;top:5vh;left:auto;right:3vw;border:1px solid #ffffff80;border-radius:18px;padding:8px;background:#f9f7ee70;backdrop-filter:blur(16px);box-shadow:0 10px 40px #26384015}
 button{display:flex;align-items:center;gap:13px;width:170px;background:none;border:0;color:inherit;padding:12px;border-radius:11px;font:inherit;cursor:pointer}
 button:hover{background:#fff4}button[aria-pressed=true]{background:#25333cd9;color:#ffe0a7}
 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}b{margin-left:auto;font:14px Georgia}
@@ -313,7 +313,6 @@ body .case-bar .case-credit{display:flex;align-items:center;gap:12px}
 .case-bar .case-screen{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;border-radius:50%}
 .case-bar .case-screen:focus-visible{outline:2px solid currentColor}
 .case-bar .case-screen svg{width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}
-.case-bar:has(.case-screen) .case-audio{margin-left:auto}
 @media(max-width:560px){
  body .case-bar:has(.case-screen) .case-audio span,body .case-bar:has(.case-screen) .case-home span{display:none}
  body .case-bar:has(.case-screen) .case-credit{left:calc(50% - 20px)}
@@ -324,11 +323,43 @@ body.case-immersive .case-bar .case-screen{background:#10161999;color:white;opac
 body.case-immersive .case-bar .case-screen:is(:hover,:focus-visible){opacity:1}
 body.case-immersive .case-bar>:not(.case-screen),
 body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#notice){display:none!important}
+#lab-language{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;font:600 13px system-ui;border-radius:6px;flex-shrink:0}
+#lab-language:focus-visible{outline:2px solid currentColor}
+#lab-language{margin-left:auto}
+#lab-language:hover{background:#ffffff10;color:#cbe8ae}
+@media(max-width:720px){
+ body .case-bar .case-home span,body .case-bar .case-audio span{display:none}
+ body .case-bar .case-home svg{display:block}
+ body .case-bar .case-home,body .case-bar .case-audio,body .case-bar .case-screen,#lab-language{width:34px;padding:0}
+ body .case-bar .case-credit{position:static;transform:none;margin:auto;gap:6px}
+ #lab-language{margin-left:0}
+}
+@media(max-width:410px){
+ body .case-bar .case-credit{font-size:0;gap:0}
+ body .case-bar .case-credit .prompt-open{font-size:12px}
+}
+html:lang(en) body>header h1{letter-spacing:0;font-size:clamp(19px,3vw,36px)}
+html:lang(en) #deck h1{white-space:normal;font-size:min(8vw,12svh);letter-spacing:0}
+html:lang(en) #deck section h2{font-size:min(4vw,7svh);letter-spacing:0}
+@media(max-aspect-ratio:1/1){
+ html:lang(en) #deck section h2{font-size:min(7vw,4.5svh)}
+ html:lang(en) #deck section p{font-size:min(4vw,2.3svh);line-height:1.4}
+}
+html:lang(en) #sea nav button{letter-spacing:0;padding-inline:clamp(6px,2vw,22px)}
+html:lang(en) #sea #hint{letter-spacing:0;font-size:11px}
+html:lang(en) body[data-scene="eco-tower"] main h1{font-size:clamp(22px,2.6vw,38px);letter-spacing:0}
+html:lang(en) body[data-scene="eco-tower"] footer{font-size:10px;letter-spacing:0}
+@media(max-width:370px){html:lang(en) #sea nav button{gap:4px;font-size:12px}}
+@media(min-width:761px) and (max-width:1000px){
+ html:lang(en) body[data-scene="eco-tower"] .tag{font-size:11px;letter-spacing:0;padding-inline:2px}
+ html:lang(en) body[data-scene="eco-tower"] .tag em{letter-spacing:0;font-size:9px}
+}
 </style>
 <div class="case-bar" role="navigation" aria-label="案例导航">
 <a class="case-home" href="../../index.html" aria-label="返回案例首页">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>案例首页</span></a>
 <span class="case-credit">GPT-6.3 Astra · 轻度推理<button type="button" class="prompt-open" popovertarget="case-prompt">提示词</button></span>
+<button type="button" id="lab-language" lang="en" title="Switch to English">EN</button>
 <button type="button" class="case-audio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6"/><path d="M7.5 5v14"/><path d="M12 2v20"/><path d="M16.5 6v12"/><path d="M21 9v6"/></svg><span>配乐</span></button>
 <!-- screen-start -->
 <button type="button" class="case-screen" title="进入全屏" aria-label="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
@@ -520,7 +551,103 @@ display()
 play()
 })()
 </script>
-<!-- /case-home --></html>
+<script>
+;(() => {
+  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "轻度推理": "Low effort", "机械传动精度": "Gear accuracy", "云海天文钟": "Astronomical Clock", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "音频不可用": "Audio unavailable", "关闭背景音乐": "Turn music off", "点击页面播放配乐": "Tap to play music", "开启背景音乐": "Turn music on", "配乐已开": "Music on", "点击播放": "Tap to play", "开启配乐": "Play music", "配乐": "Music", "切换真实时间与百倍速": "Switch between real time and 100×", "真实时间": "Real time", "切换昼夜": "Toggle daylight", "日间光照": "Day", "切换齿轮特写与全景": "Toggle gear close-up", "齿轮特写": "Gears", "演示时间": "Fast", "夜间光照": "Night", "返回全景": "Overview", "秒": "seconds", "播放": "Play", "天": "days", "自动播放": "Autoplay", "。": "."}
+  const prompt = "Use the latest Three.js via ES modules and an import map in one HTML file. Build a finely crafted industrial 3D scene of a brass astronomical clock floating above a sea of clouds.\n\nArt direction\n- Combine luxury mechanical watch macro photography with the quiet machinery of Studio Ghibli. Avoid cheap, saturated colors.\n- Use brushed antique gold (#C5A059), matte slate (#2A2D34), warm ivory (#F4F1EA) and restrained amber highlights (#FF9E2C).\n- Use the rule of thirds and an initial oblique 35° camera angle. Center the entire subject with generous space around it.\n\nGeometry and alignment\n1. Use procedural noise for an inverted cone of basalt. Embed glowing crystal clusters underneath, with slowly drifting rocks. Add stepped stone terraces and openwork brass railings above.\n2. Build a three-tier clock tower with arched windows, flying buttresses and a lightning rod on its dome. Recess an openwork dial with Roman numerals into the front. Separate the hour, minute and second hands precisely along Z to avoid intersections.\n3. Expose six openwork gears of different radii on the right. Derive center distances and angular velocities from tooth counts so adjacent teeth mesh perfectly in opposite directions.\n\nMaterials and lighting\n- Enable ACESFilmicToneMapping and PCFSoftShadowMap.\n- Generate brushed metal normal and roughness maps with Canvas. Distinguish polished brass, aged cast iron and frosted glass by reflectivity.\n- Combine low golden-hour sunlight with cool blue hemisphere light and warm orange point lights inside. Add soft exponential fog and translucent steam particles rising from chimneys.\n\nInteraction\n- Use damped OrbitControls with an angle limit to prevent passing through the ground.\n- Add a minimal frosted-glass panel at top right for real time or 100× speed, day or night lighting and a one-click gear close-up."
+  const toggle = document.getElementById('lab-language')
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+  }
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+  toggle.addEventListener('click', () => {
+    english = !english
+    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+    render()
+  })
+  render()
+})()
+</script><!-- /case-home --></html>
 
 <!--The MIT License
 

@@ -59,9 +59,13 @@ nav a{border-radius:7px}
 .filters output{margin-left:auto;color:#afbab7;font-size:13px}
 @media(max-width:600px){.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters output{margin:0}header{letter-spacing:0}}
 @media(max-width:360px){.filters{grid-template-columns:minmax(0,1fr)}}
+#lab-language{background:none;color:#c6cfcc;border:0;font:600 13px system-ui;min-width:44px;cursor:pointer;border-radius:6px}
+#lab-language:hover,#lab-language:focus-visible{color:#ccedaa;background:#192021}
+:lang(en).filters select{min-width:0}
 </style>
 <main>
 <header><b><img src="brand/favicon.svg" width="36" height="36" alt="">Model Lab</b><div class="social-links">
+  <button type="button" id="lab-language" lang="en" title="Switch to English">EN</button>
   <a href="https://github.com/wangruofeng/model-lab" aria-label="Model Lab 的 GitHub 仓库" title="Model Lab 的 GitHub 仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
   <a href="https://x.com/oneruofeng" aria-label="X 上的 @oneruofeng" title="X 上的 @oneruofeng"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>
 </div></header>
@@ -110,4 +114,101 @@ filters.addEventListener('reset', () => setTimeout(filterCases, 0))
 filters.hidden = false
 filterCases()
 </script>
+<!-- language --><script>
+;(() => {
+  const messages = {"Model Lab · 模型实验室": "Model Lab", "模型实验室收录可交互的模型测试案例，按模型、推理强度和评测维度筛选，查看生成效果和原始提示词。": "features interactive model tests. Filter by model, reasoning effort and evaluation area to explore results and original prompts.", "模型实验室": "Model Lab", "用真实案例，检验模型能力。": "Test model capabilities with real examples.", "Model Lab 的 GitHub 仓库": "Model Lab on GitHub", "X 上的 @oneruofeng": "@oneruofeng on X", "筛选案例": "Filter cases", "全部模型": "All models", "全部推理强度": "All effort levels", "全部评测维度": "All areas", "模型": "Model", "推理强度": "Reasoning effort", "评测维度 ·": "Test ·", "评测维度": "Evaluation area", "重置筛选": "Reset filters", "轻度推理": "Low effort", "超高推理": "Extra high effort", "含提示词": "Prompt included", "未分类": "Other", "个案例": "cases", "没有匹配的案例": "No matching cases", "机械传动精度": "Gear accuracy", "碰撞物理模拟": "Collision physics", "生物运动拟真": "Lifelike motion", "三维拆解与剖切": "3D sections", "光影与材质渲染": "Lighting & materials", "演示视觉叙事": "Visual storytelling", "音画同步精度": "Audio sync", "多材质物理交互": "Material interactions", "云海天文钟": "Astronomical Clock", "黄铜钟塔 · 机械传动": "Brass tower · Clockwork", "重力弹珠迷宫": "Gravity Maze", "悬浮几何": "Floating geometry", "重力操控": "Gravity control", "深海幽光": "Deep Sea Glow", "灯塔水母群落": "Immortal jellyfish", "螺旋生态塔": "Helix Eco Tower", "三维拆解 · 实时剖切": "Exploded view · Live sections", "雨夜街角": "Neon Rain", "霓虹积水 · 全息投影": "Neon reflections · Holograms", "智能爆炸": "Intelligence Explosion", "AI 未来推演 · 交互演示": "AI futures · Interactive slides", "水晶天文仪": "Crystal Orrery", "黄铜刻度环 · 水银共振": "Brass rings · Mercury resonance", "流金神谕": "Golden Oracle", "水晶沙漏 · 机械先知": "Crystal hourglass · Mechanical oracle", "提示词": "Prompt", "重置": "Reset", "投影": "Hologram", "真实案例": "Case study", "天": "days", "。": "."}
+  const prompt = ""
+  const toggle = document.getElementById('lab-language')
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+  }
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+  toggle.addEventListener('click', () => {
+    english = !english
+    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+    render()
+  })
+  render()
+})()
+</script><!-- /language -->
 </html>

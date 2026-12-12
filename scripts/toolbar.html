@@ -48,7 +48,6 @@ body .case-bar .case-credit{display:flex;align-items:center;gap:12px}
 .case-bar .case-screen{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;border-radius:50%}
 .case-bar .case-screen:focus-visible{outline:2px solid currentColor}
 .case-bar .case-screen svg{width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}
-.case-bar:has(.case-screen) .case-audio{margin-left:auto}
 @media(max-width:560px){
  body .case-bar:has(.case-screen) .case-audio span,body .case-bar:has(.case-screen) .case-home span{display:none}
  body .case-bar:has(.case-screen) .case-credit{left:calc(50% - 20px)}
@@ -59,10 +58,42 @@ body.case-immersive .case-bar .case-screen{background:#10161999;color:white;opac
 body.case-immersive .case-bar .case-screen:is(:hover,:focus-visible){opacity:1}
 body.case-immersive .case-bar>:not(.case-screen),
 body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#notice){display:none!important}
+#lab-language{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;font:600 13px system-ui;border-radius:6px;flex-shrink:0}
+#lab-language:focus-visible{outline:2px solid currentColor}
+#lab-language{margin-left:auto}
+#lab-language:hover{background:#ffffff10;color:#cbe8ae}
+@media(max-width:720px){
+ body .case-bar .case-home span,body .case-bar .case-audio span{display:none}
+ body .case-bar .case-home svg{display:block}
+ body .case-bar .case-home,body .case-bar .case-audio,body .case-bar .case-screen,#lab-language{width:34px;padding:0}
+ body .case-bar .case-credit{position:static;transform:none;margin:auto;gap:6px}
+ #lab-language{margin-left:0}
+}
+@media(max-width:410px){
+ body .case-bar .case-credit{font-size:0;gap:0}
+ body .case-bar .case-credit .prompt-open{font-size:12px}
+}
+html:lang(en) body>header h1{letter-spacing:0;font-size:clamp(19px,3vw,36px)}
+html:lang(en) #deck h1{white-space:normal;font-size:min(8vw,12svh);letter-spacing:0}
+html:lang(en) #deck section h2{font-size:min(4vw,7svh);letter-spacing:0}
+@media(max-aspect-ratio:1/1){
+ html:lang(en) #deck section h2{font-size:min(7vw,4.5svh)}
+ html:lang(en) #deck section p{font-size:min(4vw,2.3svh);line-height:1.4}
+}
+html:lang(en) #sea nav button{letter-spacing:0;padding-inline:clamp(6px,2vw,22px)}
+html:lang(en) #sea #hint{letter-spacing:0;font-size:11px}
+html:lang(en) body[data-scene="eco-tower"] main h1{font-size:clamp(22px,2.6vw,38px);letter-spacing:0}
+html:lang(en) body[data-scene="eco-tower"] footer{font-size:10px;letter-spacing:0}
+@media(max-width:370px){html:lang(en) #sea nav button{gap:4px;font-size:12px}}
+@media(min-width:761px) and (max-width:1000px){
+ html:lang(en) body[data-scene="eco-tower"] .tag{font-size:11px;letter-spacing:0;padding-inline:2px}
+ html:lang(en) body[data-scene="eco-tower"] .tag em{letter-spacing:0;font-size:9px}
+}
 </style>
 <div class="case-bar" role="navigation" aria-label="案例导航">
 HOME_LINK
 <span class="case-credit">MODEL_SPEC<button type="button" class="prompt-open" popovertarget="case-prompt">提示词</button></span>
+<button type="button" id="lab-language" lang="en" title="Switch to English">EN</button>
 <button type="button" class="case-audio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6"/><path d="M7.5 5v14"/><path d="M12 2v20"/><path d="M16.5 6v12"/><path d="M21 9v6"/></svg><span>配乐</span></button>
 <!-- screen-start -->
 <button type="button" class="case-screen" title="进入全屏" aria-label="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>

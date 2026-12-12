@@ -1,0 +1,16 @@
+Build a minimalist, tactile 3D floating gravity marble maze in one HTML file using Three.js. Write the 3D physics yourself without external physics libraries.
+
+Art direction
+- Combine the architectural geometry of Monument Valley with the restrained industrial design of Dieter Rams.
+- Use misty blue (#64748B), matte ceramic white walls (#F1F5F9), coral terracotta traps (#F97316) and a highly reflective brushed titanium ball.
+
+Level and physics
+1. Build a floating 10×10 platform with walls of varying heights, three recessed black holes with glowing halos, two sets of periodically rising blocks and a rotating golden beacon gate at the finish.
+2. Use arrow keys, WASD or mouse dragging to tilt the board smoothly by up to ±15° about X and Z. Compute gravity components from the current surface normal, rolling angular velocity, friction and elastic sphere–AABB collisions against all walls. Prevent tunneling and sticking.
+
+Materials and feedback
+- Use soft lighting, subtle reflections and a well-defined real-time soft shadow under the ball.
+- Emit subtle white geometric ripples on impact. Shrink the ball into traps, dissolve it into soft particles and respawn it smoothly at the start. Celebrate the finish with geometric fireworks and show elapsed time.
+
+Follow-up
+Add suitable background music to the video.

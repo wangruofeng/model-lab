@@ -62,6 +62,8 @@ python3 -m http.server 8000
 
 ## 维护与发布
 
+首页和案例页右上角按钮组最左侧的按钮显示目标语言。默认使用中文，点击「EN」切换到英文，点击「中文」切回。浏览器会在本地记住选择。界面译文在 [scripts/en.json](scripts/en.json) 中维护，每个案例的提示词英译放在同目录的 `prompt.en.txt`。修改译文或 [语言切换脚本](scripts/language.js) 后，重新同步导航以更新内嵌内容。
+
 1. 按[案例目录约定](AGENTS.md)在 `cases/` 新建目录，放入页面、封面和 `prompt.txt`。
 2. 在首页追加案例链接，并在[维度配置](scripts/dimensions.json)中填写主要评测维度。
 3. 运行导航同步脚本，检查首页和详情页，将生成的 HTML 一并提交。

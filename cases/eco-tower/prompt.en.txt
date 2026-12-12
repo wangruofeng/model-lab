@@ -1,0 +1,8 @@
+Use Three.js in one HTML file to build an interactive 3D cutaway model of a modern eco skyscraper.
+
+1. Build a futuristic 15-story twisted tower with an underground mechanical base, a central shaft with moving illuminated lifts, a spiral glass facade, sky garden terraces and rooftop wind turbines.
+2. Use InstancedMesh for floor slabs and curtain walls. Show illuminated office partitions and greenery inside.
+3. Spatial interaction
+- Exploded view. Use a slider to smoothly separate the facade, core and gardens radially or vertically to expose the interior.
+- Clipping planes. Let users enable horizontal or vertical sections in real time.
+- Raycasting. Highlight areas such as the gardens, core and wind system on hover and show floating descriptions.
