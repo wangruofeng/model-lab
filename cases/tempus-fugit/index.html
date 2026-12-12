@@ -5,7 +5,117 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080a09">
 <link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">
-<title>流金神谕 · TEMPUS FUGIT</title>
+<!-- language --><script>
+;(() => {
+  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "超高推理": "Extra high effort", "多材质物理交互": "Material interactions", "流金神谕": "Golden Oracle", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "配乐": "Music", "重置": "Reset", "暂停": "Pause", "重播": "Replay", "开启声音": "Unmute", "声音已开": "Sound on", "静音播放": "Play muted", "静音": "Mute", "有声播放": "Play with sound", "流金神谕，有声短片": "Golden Oracle, a film with sound", "机械先知触碰悬浮的水晶沙漏，金液浸染黑袍，嫩芽从金液里长出，开出一朵白花": "A mechanical oracle touches a floating crystal hourglass. Gold soaks the black robe and a white flower blooms.", "播放控制": "Playback controls", "播放进度": "Position", "从头重播": "Restart", "视频加载失败，请检查网络": "Video failed to load. Check your connection.", "重新加载": "Retry", "直接播放": "Open", "隐入石柱": "Behind the pillar", "抬手": "Raised hand", "触碰水晶": "First touch", "金液落肩": "Gold on silk", "先知微笑": "First smile", "金滴落下": "Last drop", "嫩芽舒叶": "New leaves", "白花盛开": "White bloom", "秒": "seconds", "视频加载超时，请重试": "Video timed out. Try again.", "正在缓冲": "Buffering", "继续播放": "Resume", "关闭声音": "Mute", "已静音": "Muted", "浏览器已暂停播放，请点击重试": "Playback paused. Tap to retry.", "播放": "Play", "。": "."}
+  const prompt = "Create a cinematic IMAX 3D render with Unreal Engine 5 path tracing and Octane textures, the dark sacred science fiction of Dune and Blade Runner 2049, and extreme macro depth of field.\n\nIn a dim ancient obsidian temple, an intricate alien bronze and crystal double-cone hourglass floats and slowly rotates. Engrave the reflective dimensional Latin inscription “TEMPUS FUGIT” clearly on the crystal. Glowing liquid gold sand drips grain by grain from the upper chamber.\n\nA mechanical oracle in translucent matte black silk and a cracked white porcelain half-mask walks slowly in from the left. A monumental carved obsidian pillar hides the figure completely for one second. Preserve every mask crack and silk fold on reappearance. The oracle raises a precision carbon-fiber finger with gold joints and gently touches the crystal.\n\nPhysics and detail\nOn contact, spiderweb cracks spread and the crystal shatters outward. Liquid gold pours like weightless lava onto the oracle’s shoulder. Gravity and surface tension pull the silk down. Matte black turns into flowing glossy gold leaf as fine golden stardust rises. Reveal half an android face beneath the mask. The pupil contracts, reflecting the spray of gold. The lips move into a faint smile of awe. Maintain a cinematic arc dolly in throughout.\n\nSound\nUse a spacious low pipe organ and choral drone. Synchronize crisp shattering crystal, thick liquid gold pouring into silk and subtle joint servos to the millisecond.\n\nContinuation · Life emerges\nThe oracle lowers their gaze after smiling. Follow it to the shoulder. A final drop of gold falls onto the gilded silk and sends out a ripple. A shoot breaks through and leaves unfold one by one, carrying tiny gold beads. A bud slowly opens into a white flower before the oracle. Golden pollen rises from the stamens, echoing the first falling sand. Linger on the flower with the smile blurred behind it. Let the organ and choir dissolve into the delicate sounds of drops, unfolding leaves and opening petals as the image fades to darkness."
+  let toggle
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    // Parser mutations also include raw script/style text and incomplete prompts.
+    const element = name ? node : node.parentElement
+    if (!element || element.matches('script,style')) return
+    if (element.id === 'lab-language') {
+      if (!toggle && english && !name && node.data === 'EN') node.data = '中文'
+      return
+    }
+    if (!toggle && element.matches('.prompt-text')) return
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+    if (!toggle) return
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+  }
+  // Start before the title or any scene markup can be painted.
+  render()
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.getElementById('lab-language')
+    toggle.addEventListener('click', () => {
+      english = !english
+      try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+      render()
+    })
+    render()
+  }, {once:true})
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+})()
+</script><!-- /language --><title>流金神谕 · TEMPUS FUGIT</title>
 <link rel="preload" as="image" href="poster.jpg">
 <style>
 *{box-sizing:border-box}
@@ -589,101 +699,5 @@ html:lang(en) body[data-scene="eco-tower"] footer{font-size:10px;letter-spacing:
 })()
 </script>
 <!-- screen-end -->
-<script>
-;(() => {
-  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "超高推理": "Extra high effort", "多材质物理交互": "Material interactions", "流金神谕": "Golden Oracle", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "配乐": "Music", "重置": "Reset", "暂停": "Pause", "重播": "Replay", "开启声音": "Unmute", "声音已开": "Sound on", "静音播放": "Play muted", "静音": "Mute", "有声播放": "Play with sound", "流金神谕，有声短片": "Golden Oracle, a film with sound", "机械先知触碰悬浮的水晶沙漏，金液浸染黑袍，嫩芽从金液里长出，开出一朵白花": "A mechanical oracle touches a floating crystal hourglass. Gold soaks the black robe and a white flower blooms.", "播放控制": "Playback controls", "播放进度": "Position", "从头重播": "Restart", "视频加载失败，请检查网络": "Video failed to load. Check your connection.", "重新加载": "Retry", "直接播放": "Open", "隐入石柱": "Behind the pillar", "抬手": "Raised hand", "触碰水晶": "First touch", "金液落肩": "Gold on silk", "先知微笑": "First smile", "金滴落下": "Last drop", "嫩芽舒叶": "New leaves", "白花盛开": "White bloom", "秒": "seconds", "视频加载超时，请重试": "Video timed out. Try again.", "正在缓冲": "Buffering", "继续播放": "Resume", "关闭声音": "Mute", "已静音": "Muted", "浏览器已暂停播放，请点击重试": "Playback paused. Tap to retry.", "播放": "Play", "。": "."}
-  const prompt = "Create a cinematic IMAX 3D render with Unreal Engine 5 path tracing and Octane textures, the dark sacred science fiction of Dune and Blade Runner 2049, and extreme macro depth of field.\n\nIn a dim ancient obsidian temple, an intricate alien bronze and crystal double-cone hourglass floats and slowly rotates. Engrave the reflective dimensional Latin inscription “TEMPUS FUGIT” clearly on the crystal. Glowing liquid gold sand drips grain by grain from the upper chamber.\n\nA mechanical oracle in translucent matte black silk and a cracked white porcelain half-mask walks slowly in from the left. A monumental carved obsidian pillar hides the figure completely for one second. Preserve every mask crack and silk fold on reappearance. The oracle raises a precision carbon-fiber finger with gold joints and gently touches the crystal.\n\nPhysics and detail\nOn contact, spiderweb cracks spread and the crystal shatters outward. Liquid gold pours like weightless lava onto the oracle’s shoulder. Gravity and surface tension pull the silk down. Matte black turns into flowing glossy gold leaf as fine golden stardust rises. Reveal half an android face beneath the mask. The pupil contracts, reflecting the spray of gold. The lips move into a faint smile of awe. Maintain a cinematic arc dolly in throughout.\n\nSound\nUse a spacious low pipe organ and choral drone. Synchronize crisp shattering crystal, thick liquid gold pouring into silk and subtle joint servos to the millisecond.\n\nContinuation · Life emerges\nThe oracle lowers their gaze after smiling. Follow it to the shoulder. A final drop of gold falls onto the gilded silk and sends out a ripple. A shoot breaks through and leaves unfold one by one, carrying tiny gold beads. A bud slowly opens into a white flower before the oracle. Golden pollen rises from the stamens, echoing the first falling sand. Linger on the flower with the smile blurred behind it. Let the organ and choir dissolve into the delicate sounds of drops, unfolding leaves and opening petals as the image fades to darkness."
-  const toggle = document.getElementById('lab-language')
-  const key = 'model-lab.language'
-  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
-  const originals = new WeakMap()
-  let english = false
-  try { english = localStorage.getItem(key) === 'en' } catch {}
-  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
-    english = new URLSearchParams(location.search).get('lang') === 'en'
-
-  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
-    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
-  function translate(value) {
-    if (value === '1 个案例') return '1 case'
-    if (Object.hasOwn(messages, value)) return messages[value]
-    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
-      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
-      .replace(/第 (\d+) 轮/g,'Round $1')
-      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
-      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
-      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
-      .replace(phrases, s => messages[s])
-  }
-  // Keep the latest scene-authored value, including changing labels and counters.
-  function update(node, name = '') {
-    const value = name ? node.getAttribute(name) : node.data
-    if (!value) return
-    const saved = originals.get(node) || {}
-    const old = saved[name]
-    if (old && value === old.en) {
-      if (english) return
-      delete saved[name]
-    } else {
-      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
-      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
-      if (en === value) return
-      saved[name] = {zh:value, en}
-      originals.set(node, saved)
-    }
-    const result = english ? saved[name].en : old.zh
-    if (name) node.setAttribute(name, result)
-    else node.data = result
-  }
-  function visit(node) {
-    if (node.nodeType === 3) return update(node)
-    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
-    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
-    node.childNodes.forEach(visit)
-  }
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === 'attributes') update(record.target, record.attributeName)
-      else if (record.type === 'characterData') update(record.target)
-      else record.addedNodes.forEach(visit)
-    }
-  })
-  function render() {
-    observer.disconnect()
-    document.documentElement.lang = english ? 'en' : 'zh-CN'
-    toggle.textContent = english ? '中文' : 'EN'
-    toggle.lang = english ? 'zh-CN' : 'en'
-    toggle.title = english ? '切换到中文' : 'Switch to English'
-    toggle.setAttribute('aria-label', toggle.title)
-    visit(document.documentElement)
-    if (location.protocol === 'file:') {
-      if (location.search.includes('lang=')) {
-        const current = new URL(location.href)
-        current.searchParams.set('lang', english ? 'en' : 'zh')
-        try { history.replaceState(history.state, '', current) } catch {}
-      }
-      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
-        const url = new URL(link.href)
-        url.searchParams.set('lang', english ? 'en' : 'zh')
-        link.href = url.href
-      }
-    }
-    if (english) observer.observe(document.documentElement, {
-      subtree:true, childList:true, characterData:true, attributeFilter:attributes
-    })
-  }
-  // History navigation can restore a page with an older language selection.
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted || location.protocol === 'file:') return
-    try { english = localStorage.getItem(key) === 'en' } catch { return }
-    render()
-  })
-  toggle.addEventListener('click', () => {
-    english = !english
-    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
-    render()
-  })
-  render()
-})()
-</script><!-- /case-home --></body>
+<!-- /case-home --></body>
 </html>

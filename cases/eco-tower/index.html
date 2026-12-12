@@ -1,5 +1,115 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">
-<title>螺旋生态塔 · HELIX 15</title>
+<!-- language --><script>
+;(() => {
+  const messages = {"模型": "Model", "评测维度 ·": "Test ·", "评测维度": "Evaluation area", "轻度推理": "Low effort", "三维拆解与剖切": "3D sections", "螺旋生态塔": "Helix Eco Tower", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "音频不可用": "Audio unavailable", "关闭背景音乐": "Turn music off", "点击页面播放配乐": "Tap to play music", "开启背景音乐": "Turn music on", "配乐已开": "Music on", "点击播放": "Tap to play", "开启配乐": "Play music", "配乐": "Music", "重置": "Reset", "日景": "Day", "夜景": "Night", "重置视图": "Reset view", "交付中心": "Export", "15 层　·　90° 扭转　·　3 座空中花园": "15 floors · 90° twist · 3 gardens", "结构拆解": "Explode", "剖面切割": "Section", "翻转": "Flip", "水平": "Horiz.", "垂直": "Vert.", "剖切位置": "Slice", "下一层": "Next floor", "逐层查看": "Floor view", "全楼总览": "All floors", "上一层": "Previous floor", "环绕": "Orbit", "暂停": "Pause", "缩小": "Zoom out", "放大": "Zoom in", "拖动旋转": "Drag to orbit", "滚轮缩放": "Scroll to zoom", "悬停查看构造": "Hover to inspect", "点击标注定位": "Click a label to focus", "保存当前视角、光照与剖切状态。图纸用于概念展示，楼层数据取自本模型。": "Save the current view, lighting and section. Drawings are conceptual. Floor data comes from this model.", "导出高清图纸": "Export HD drawing", "下载楼层清单": "Download floor list", "下载完整交付包": "Download full package", "风力系统": "Wind power", "屋顶三叶风机为公共区域补充电力": "Rooftop turbines help power shared spaces", "玻璃幕墙": "Glass facade", "分段玻璃与竖向遮阳构件随楼层扭转": "Glass panels and fins twist with each floor", "空中花园": "Sky garden", "层设置开放式绿化露台": " has an open garden terrace", "核心筒": "Core", "双轿厢沿独立竖井上下运行": "Two lifts travel in separate shafts", "机械基座": "Mechanical base", "地下设备舱容纳动力与循环水系统": "Power and water systems sit below ground", "办公空间": "Offices", "开放工位与透光隔断围绕核心筒布置": "Open desks and translucent partitions surround the core", "工位": "desks", "株绿植": "plants", "正在准备文件…": "Preparing…", "已生成": "Ready", "导出失败，请重试": "Export failed. Try again.", "播放": "Play", "天": "days", "自动播放": "Autoplay", "。": ".", "第 4、8、12 层设置开放式绿化露台": "Open terraces on floors 4, 8 and 12", "扭转": "twist", "开放露台": "Open terrace"}
+  const prompt = "Use Three.js in one HTML file to build an interactive 3D cutaway model of a modern eco skyscraper.\n\n1. Build a futuristic 15-story twisted tower with an underground mechanical base, a central shaft with moving illuminated lifts, a spiral glass facade, sky garden terraces and rooftop wind turbines.\n2. Use InstancedMesh for floor slabs and curtain walls. Show illuminated office partitions and greenery inside.\n3. Spatial interaction\n- Exploded view. Use a slider to smoothly separate the facade, core and gardens radially or vertically to expose the interior.\n- Clipping planes. Let users enable horizontal or vertical sections in real time.\n- Raycasting. Highlight areas such as the gardens, core and wind system on hover and show floating descriptions."
+  let toggle
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    // Parser mutations also include raw script/style text and incomplete prompts.
+    const element = name ? node : node.parentElement
+    if (!element || element.matches('script,style')) return
+    if (element.id === 'lab-language') {
+      if (!toggle && english && !name && node.data === 'EN') node.data = '中文'
+      return
+    }
+    if (!toggle && element.matches('.prompt-text')) return
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+    if (!toggle) return
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+  }
+  // Start before the title or any scene markup can be painted.
+  render()
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.getElementById('lab-language')
+    toggle.addEventListener('click', () => {
+      english = !english
+      try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+      render()
+    })
+    render()
+  }, {once:true})
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+})()
+</script><!-- /language --><title>螺旋生态塔 · HELIX 15</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#163448;font:14px system-ui;overflow:hidden;background:linear-gradient(#4777900a 1px,transparent 1px),linear-gradient(90deg,#4777900a 1px,transparent 1px),radial-gradient(ellipse at 58% 45%,white,#e2edf1);background-size:40px 40px,40px 40px,cover;height:100dvh}
 canvas,svg#lines{position:absolute;inset:0;cursor:grab}canvas:active{cursor:grabbing}#lines,.tag,aside,footer{pointer-events:none}header,main,footer,aside,.tag,#tip{position:absolute;z-index:2}
@@ -4588,100 +4698,4 @@ display()
 play()
 })()
 </script>
-<script>
-;(() => {
-  const messages = {"模型": "Model", "评测维度 ·": "Test ·", "评测维度": "Evaluation area", "轻度推理": "Low effort", "三维拆解与剖切": "3D sections", "螺旋生态塔": "Helix Eco Tower", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "音频不可用": "Audio unavailable", "关闭背景音乐": "Turn music off", "点击页面播放配乐": "Tap to play music", "开启背景音乐": "Turn music on", "配乐已开": "Music on", "点击播放": "Tap to play", "开启配乐": "Play music", "配乐": "Music", "重置": "Reset", "日景": "Day", "夜景": "Night", "重置视图": "Reset view", "交付中心": "Export", "15 层　·　90° 扭转　·　3 座空中花园": "15 floors · 90° twist · 3 gardens", "结构拆解": "Explode", "剖面切割": "Section", "翻转": "Flip", "水平": "Horiz.", "垂直": "Vert.", "剖切位置": "Slice", "下一层": "Next floor", "逐层查看": "Floor view", "全楼总览": "All floors", "上一层": "Previous floor", "环绕": "Orbit", "暂停": "Pause", "缩小": "Zoom out", "放大": "Zoom in", "拖动旋转": "Drag to orbit", "滚轮缩放": "Scroll to zoom", "悬停查看构造": "Hover to inspect", "点击标注定位": "Click a label to focus", "保存当前视角、光照与剖切状态。图纸用于概念展示，楼层数据取自本模型。": "Save the current view, lighting and section. Drawings are conceptual. Floor data comes from this model.", "导出高清图纸": "Export HD drawing", "下载楼层清单": "Download floor list", "下载完整交付包": "Download full package", "风力系统": "Wind power", "屋顶三叶风机为公共区域补充电力": "Rooftop turbines help power shared spaces", "玻璃幕墙": "Glass facade", "分段玻璃与竖向遮阳构件随楼层扭转": "Glass panels and fins twist with each floor", "空中花园": "Sky garden", "层设置开放式绿化露台": " has an open garden terrace", "核心筒": "Core", "双轿厢沿独立竖井上下运行": "Two lifts travel in separate shafts", "机械基座": "Mechanical base", "地下设备舱容纳动力与循环水系统": "Power and water systems sit below ground", "办公空间": "Offices", "开放工位与透光隔断围绕核心筒布置": "Open desks and translucent partitions surround the core", "工位": "desks", "株绿植": "plants", "正在准备文件…": "Preparing…", "已生成": "Ready", "导出失败，请重试": "Export failed. Try again.", "播放": "Play", "天": "days", "自动播放": "Autoplay", "。": ".", "第 4、8、12 层设置开放式绿化露台": "Open terraces on floors 4, 8 and 12", "扭转": "twist", "开放露台": "Open terrace"}
-  const prompt = "Use Three.js in one HTML file to build an interactive 3D cutaway model of a modern eco skyscraper.\n\n1. Build a futuristic 15-story twisted tower with an underground mechanical base, a central shaft with moving illuminated lifts, a spiral glass facade, sky garden terraces and rooftop wind turbines.\n2. Use InstancedMesh for floor slabs and curtain walls. Show illuminated office partitions and greenery inside.\n3. Spatial interaction\n- Exploded view. Use a slider to smoothly separate the facade, core and gardens radially or vertically to expose the interior.\n- Clipping planes. Let users enable horizontal or vertical sections in real time.\n- Raycasting. Highlight areas such as the gardens, core and wind system on hover and show floating descriptions."
-  const toggle = document.getElementById('lab-language')
-  const key = 'model-lab.language'
-  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
-  const originals = new WeakMap()
-  let english = false
-  try { english = localStorage.getItem(key) === 'en' } catch {}
-  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
-    english = new URLSearchParams(location.search).get('lang') === 'en'
-
-  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
-    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
-  function translate(value) {
-    if (value === '1 个案例') return '1 case'
-    if (Object.hasOwn(messages, value)) return messages[value]
-    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
-      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
-      .replace(/第 (\d+) 轮/g,'Round $1')
-      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
-      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
-      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
-      .replace(phrases, s => messages[s])
-  }
-  // Keep the latest scene-authored value, including changing labels and counters.
-  function update(node, name = '') {
-    const value = name ? node.getAttribute(name) : node.data
-    if (!value) return
-    const saved = originals.get(node) || {}
-    const old = saved[name]
-    if (old && value === old.en) {
-      if (english) return
-      delete saved[name]
-    } else {
-      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
-      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
-      if (en === value) return
-      saved[name] = {zh:value, en}
-      originals.set(node, saved)
-    }
-    const result = english ? saved[name].en : old.zh
-    if (name) node.setAttribute(name, result)
-    else node.data = result
-  }
-  function visit(node) {
-    if (node.nodeType === 3) return update(node)
-    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
-    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
-    node.childNodes.forEach(visit)
-  }
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === 'attributes') update(record.target, record.attributeName)
-      else if (record.type === 'characterData') update(record.target)
-      else record.addedNodes.forEach(visit)
-    }
-  })
-  function render() {
-    observer.disconnect()
-    document.documentElement.lang = english ? 'en' : 'zh-CN'
-    toggle.textContent = english ? '中文' : 'EN'
-    toggle.lang = english ? 'zh-CN' : 'en'
-    toggle.title = english ? '切换到中文' : 'Switch to English'
-    toggle.setAttribute('aria-label', toggle.title)
-    visit(document.documentElement)
-    if (location.protocol === 'file:') {
-      if (location.search.includes('lang=')) {
-        const current = new URL(location.href)
-        current.searchParams.set('lang', english ? 'en' : 'zh')
-        try { history.replaceState(history.state, '', current) } catch {}
-      }
-      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
-        const url = new URL(link.href)
-        url.searchParams.set('lang', english ? 'en' : 'zh')
-        link.href = url.href
-      }
-    }
-    if (english) observer.observe(document.documentElement, {
-      subtree:true, childList:true, characterData:true, attributeFilter:attributes
-    })
-  }
-  // History navigation can restore a page with an older language selection.
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted || location.protocol === 'file:') return
-    try { english = localStorage.getItem(key) === 'en' } catch { return }
-    render()
-  })
-  toggle.addEventListener('click', () => {
-    english = !english
-    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
-    render()
-  })
-  render()
-})()
-</script><!-- /case-home --></html>
+<!-- /case-home --></html>

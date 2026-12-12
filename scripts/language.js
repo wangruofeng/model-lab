@@ -1,7 +1,7 @@
 ;(() => {
   const messages = EN_MESSAGES
   const prompt = EN_PROMPT
-  const toggle = document.getElementById('lab-language')
+  let toggle
   const key = 'model-lab.language'
   const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
   const originals = new WeakMap()
@@ -25,6 +25,14 @@
   }
   // Keep the latest scene-authored value, including changing labels and counters.
   function update(node, name = '') {
+    // Parser mutations also include raw script/style text and incomplete prompts.
+    const element = name ? node : node.parentElement
+    if (!element || element.matches('script,style')) return
+    if (element.id === 'lab-language') {
+      if (!toggle && english && !name && node.data === 'EN') node.data = '中文'
+      return
+    }
+    if (!toggle && element.matches('.prompt-text')) return
     const value = name ? node.getAttribute(name) : node.data
     if (!value) return
     const saved = originals.get(node) || {}
@@ -59,6 +67,10 @@
   function render() {
     observer.disconnect()
     document.documentElement.lang = english ? 'en' : 'zh-CN'
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+    if (!toggle) return
     toggle.textContent = english ? '中文' : 'EN'
     toggle.lang = english ? 'zh-CN' : 'en'
     toggle.title = english ? '切换到中文' : 'Switch to English'
@@ -76,20 +88,22 @@
         link.href = url.href
       }
     }
-    if (english) observer.observe(document.documentElement, {
-      subtree:true, childList:true, characterData:true, attributeFilter:attributes
-    })
   }
+  // Start before the title or any scene markup can be painted.
+  render()
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.getElementById('lab-language')
+    toggle.addEventListener('click', () => {
+      english = !english
+      try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+      render()
+    })
+    render()
+  }, {once:true})
   // History navigation can restore a page with an older language selection.
   window.addEventListener('pageshow', event => {
     if (!event.persisted || location.protocol === 'file:') return
     try { english = localStorage.getItem(key) === 'en' } catch { return }
     render()
   })
-  toggle.addEventListener('click', () => {
-    english = !english
-    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
-    render()
-  })
-  render()
 })()

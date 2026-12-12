@@ -1,5 +1,115 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">
-<title>悬浮几何 · 重力弹珠迷宫</title>
+<!-- language --><script>
+;(() => {
+  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "轻度推理": "Low effort", "碰撞物理模拟": "Collision physics", "重力弹珠迷宫": "Gravity Maze", "悬浮几何": "Floating geometry", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "音频不可用": "Audio unavailable", "关闭背景音乐": "Turn music off", "点击页面播放配乐": "Tap to play music", "开启背景音乐": "Turn music on", "配乐已开": "Music on", "点击播放": "Tap to play", "开启配乐": "Play music", "配乐": "Music", "切换音效": "Toggle effects", "重新开始": "Restart", "或 WASD": "or WASD", "拖动倾斜": "Drag to tilt", "顺利通关": "Maze solved", "再玩一次": "Play again", "缩小": "Zoom out", "播放": "Play", "自动播放": "Autoplay", "。": "."}
+  const prompt = "Build a minimalist, tactile 3D floating gravity marble maze in one HTML file using Three.js. Write the 3D physics yourself without external physics libraries.\n\nArt direction\n- Combine the architectural geometry of Monument Valley with the restrained industrial design of Dieter Rams.\n- Use misty blue (#64748B), matte ceramic white walls (#F1F5F9), coral terracotta traps (#F97316) and a highly reflective brushed titanium ball.\n\nLevel and physics\n1. Build a floating 10×10 platform with walls of varying heights, three recessed black holes with glowing halos, two sets of periodically rising blocks and a rotating golden beacon gate at the finish.\n2. Use arrow keys, WASD or mouse dragging to tilt the board smoothly by up to ±15° about X and Z. Compute gravity components from the current surface normal, rolling angular velocity, friction and elastic sphere–AABB collisions against all walls. Prevent tunneling and sticking.\n\nMaterials and feedback\n- Use soft lighting, subtle reflections and a well-defined real-time soft shadow under the ball.\n- Emit subtle white geometric ripples on impact. Shrink the ball into traps, dissolve it into soft particles and respawn it smoothly at the start. Celebrate the finish with geometric fireworks and show elapsed time.\n\nFollow-up\nAdd suitable background music to the video."
+  let toggle
+  const key = 'model-lab.language'
+  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
+  const originals = new WeakMap()
+  let english = false
+  try { english = localStorage.getItem(key) === 'en' } catch {}
+  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
+    english = new URLSearchParams(location.search).get('lang') === 'en'
+
+  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
+  function translate(value) {
+    if (value === '1 个案例') return '1 case'
+    if (Object.hasOwn(messages, value)) return messages[value]
+    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
+      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
+      .replace(/第 (\d+) 轮/g,'Round $1')
+      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
+      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
+      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
+      .replace(phrases, s => messages[s])
+  }
+  // Keep the latest scene-authored value, including changing labels and counters.
+  function update(node, name = '') {
+    // Parser mutations also include raw script/style text and incomplete prompts.
+    const element = name ? node : node.parentElement
+    if (!element || element.matches('script,style')) return
+    if (element.id === 'lab-language') {
+      if (!toggle && english && !name && node.data === 'EN') node.data = '中文'
+      return
+    }
+    if (!toggle && element.matches('.prompt-text')) return
+    const value = name ? node.getAttribute(name) : node.data
+    if (!value) return
+    const saved = originals.get(node) || {}
+    const old = saved[name]
+    if (old && value === old.en) {
+      if (english) return
+      delete saved[name]
+    } else {
+      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
+      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
+      if (en === value) return
+      saved[name] = {zh:value, en}
+      originals.set(node, saved)
+    }
+    const result = english ? saved[name].en : old.zh
+    if (name) node.setAttribute(name, result)
+    else node.data = result
+  }
+  function visit(node) {
+    if (node.nodeType === 3) return update(node)
+    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
+    node.childNodes.forEach(visit)
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target, record.attributeName)
+      else if (record.type === 'characterData') update(record.target)
+      else record.addedNodes.forEach(visit)
+    }
+  })
+  function render() {
+    observer.disconnect()
+    document.documentElement.lang = english ? 'en' : 'zh-CN'
+    if (english) observer.observe(document.documentElement, {
+      subtree:true, childList:true, characterData:true, attributeFilter:attributes
+    })
+    if (!toggle) return
+    toggle.textContent = english ? '中文' : 'EN'
+    toggle.lang = english ? 'zh-CN' : 'en'
+    toggle.title = english ? '切换到中文' : 'Switch to English'
+    toggle.setAttribute('aria-label', toggle.title)
+    visit(document.documentElement)
+    if (location.protocol === 'file:') {
+      if (location.search.includes('lang=')) {
+        const current = new URL(location.href)
+        current.searchParams.set('lang', english ? 'en' : 'zh')
+        try { history.replaceState(history.state, '', current) } catch {}
+      }
+      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
+        const url = new URL(link.href)
+        url.searchParams.set('lang', english ? 'en' : 'zh')
+        link.href = url.href
+      }
+    }
+  }
+  // Start before the title or any scene markup can be painted.
+  render()
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.getElementById('lab-language')
+    toggle.addEventListener('click', () => {
+      english = !english
+      try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
+      render()
+    })
+    render()
+  }, {once:true})
+  // History navigation can restore a page with an older language selection.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || location.protocol === 'file:') return
+    try { english = localStorage.getItem(key) === 'en' } catch { return }
+    render()
+  })
+})()
+</script><!-- /language --><title>悬浮几何 · 重力弹珠迷宫</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 31%,#93a5b9,#64748B 73%,#56677e);color:#f8fbff;font:14px "PingFang SC",sans-serif;user-select:none;overflow:hidden;height:100dvh;--p:clamp(18px,3.3vw,60px)}
 canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
@@ -3990,100 +4100,4 @@ display()
 play()
 })()
 </script>
-<script>
-;(() => {
-  const messages = {"评测维度 ·": "Test ·", "评测维度": "Evaluation area", "轻度推理": "Low effort", "碰撞物理模拟": "Collision physics", "重力弹珠迷宫": "Gravity Maze", "悬浮几何": "Floating geometry", "案例导航": "Case navigation", "返回案例首页": "Back to gallery", "案例首页": "Gallery", "案例提示词": "Case prompt", "复制提示词": "Copy prompt", "提示词": "Prompt", "已复制": "Copied", "请手动复制": "Copy manually", "关闭": "Close", "进入全屏": "Enter fullscreen", "退出全屏": "Exit fullscreen", "音频不可用": "Audio unavailable", "关闭背景音乐": "Turn music off", "点击页面播放配乐": "Tap to play music", "开启背景音乐": "Turn music on", "配乐已开": "Music on", "点击播放": "Tap to play", "开启配乐": "Play music", "配乐": "Music", "切换音效": "Toggle effects", "重新开始": "Restart", "或 WASD": "or WASD", "拖动倾斜": "Drag to tilt", "顺利通关": "Maze solved", "再玩一次": "Play again", "缩小": "Zoom out", "播放": "Play", "自动播放": "Autoplay", "。": "."}
-  const prompt = "Build a minimalist, tactile 3D floating gravity marble maze in one HTML file using Three.js. Write the 3D physics yourself without external physics libraries.\n\nArt direction\n- Combine the architectural geometry of Monument Valley with the restrained industrial design of Dieter Rams.\n- Use misty blue (#64748B), matte ceramic white walls (#F1F5F9), coral terracotta traps (#F97316) and a highly reflective brushed titanium ball.\n\nLevel and physics\n1. Build a floating 10×10 platform with walls of varying heights, three recessed black holes with glowing halos, two sets of periodically rising blocks and a rotating golden beacon gate at the finish.\n2. Use arrow keys, WASD or mouse dragging to tilt the board smoothly by up to ±15° about X and Z. Compute gravity components from the current surface normal, rolling angular velocity, friction and elastic sphere–AABB collisions against all walls. Prevent tunneling and sticking.\n\nMaterials and feedback\n- Use soft lighting, subtle reflections and a well-defined real-time soft shadow under the ball.\n- Emit subtle white geometric ripples on impact. Shrink the ball into traps, dissolve it into soft particles and respawn it smoothly at the start. Celebrate the finish with geometric fireworks and show elapsed time.\n\nFollow-up\nAdd suitable background music to the video."
-  const toggle = document.getElementById('lab-language')
-  const key = 'model-lab.language'
-  const attributes = ['title','aria-label','aria-valuetext','aria-roledescription','alt','content']
-  const originals = new WeakMap()
-  let english = false
-  try { english = localStorage.getItem(key) === 'en' } catch {}
-  if (location.protocol === 'file:' && new URLSearchParams(location.search).has('lang'))
-    english = new URLSearchParams(location.search).get('lang') === 'en'
-
-  const phrases = new RegExp(Object.keys(messages).sort((a,b) => b.length-a.length)
-    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g')
-  function translate(value) {
-    if (value === '1 个案例') return '1 case'
-    if (Object.hasOwn(messages, value)) return messages[value]
-    return value.replace(/第 (\d+) 页，共 (\d+) 页。/g,'Slide $1 of $2. ')
-      .replace(/第 (\d+) 轮，约 /g,'Round $1, about ')
-      .replace(/第 (\d+) 轮/g,'Round $1')
-      .replace(/第\s*(\d+)\s*层设置/g,'Floor $1层设置')
-      .replace(/第?\s*(\d+)\s*层(?!设置)/g,' Floor $1')
-      .replace(/模拟揭晓　你选择了 ([AB]) 版/g,'Results · You picked $1')
-      .replace(phrases, s => messages[s])
-  }
-  // Keep the latest scene-authored value, including changing labels and counters.
-  function update(node, name = '') {
-    const value = name ? node.getAttribute(name) : node.data
-    if (!value) return
-    const saved = originals.get(node) || {}
-    const old = saved[name]
-    if (old && value === old.en) {
-      if (english) return
-      delete saved[name]
-    } else {
-      if (!english || !/[\u3400-\u9fff。]/.test(value)) return
-      const en = prompt && node.parentElement?.matches('.prompt-text') ? prompt : translate(value)
-      if (en === value) return
-      saved[name] = {zh:value, en}
-      originals.set(node, saved)
-    }
-    const result = english ? saved[name].en : old.zh
-    if (name) node.setAttribute(name, result)
-    else node.data = result
-  }
-  function visit(node) {
-    if (node.nodeType === 3) return update(node)
-    if (node.nodeType !== 1 || node === toggle || node.matches('style,script')) return
-    for (const name of attributes) if (node.hasAttribute(name)) update(node, name)
-    node.childNodes.forEach(visit)
-  }
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === 'attributes') update(record.target, record.attributeName)
-      else if (record.type === 'characterData') update(record.target)
-      else record.addedNodes.forEach(visit)
-    }
-  })
-  function render() {
-    observer.disconnect()
-    document.documentElement.lang = english ? 'en' : 'zh-CN'
-    toggle.textContent = english ? '中文' : 'EN'
-    toggle.lang = english ? 'zh-CN' : 'en'
-    toggle.title = english ? '切换到中文' : 'Switch to English'
-    toggle.setAttribute('aria-label', toggle.title)
-    visit(document.documentElement)
-    if (location.protocol === 'file:') {
-      if (location.search.includes('lang=')) {
-        const current = new URL(location.href)
-        current.searchParams.set('lang', english ? 'en' : 'zh')
-        try { history.replaceState(history.state, '', current) } catch {}
-      }
-      for (const link of document.querySelectorAll('nav a[data-model],a.case-home')) {
-        const url = new URL(link.href)
-        url.searchParams.set('lang', english ? 'en' : 'zh')
-        link.href = url.href
-      }
-    }
-    if (english) observer.observe(document.documentElement, {
-      subtree:true, childList:true, characterData:true, attributeFilter:attributes
-    })
-  }
-  // History navigation can restore a page with an older language selection.
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted || location.protocol === 'file:') return
-    try { english = localStorage.getItem(key) === 'en' } catch { return }
-    render()
-  })
-  toggle.addEventListener('click', () => {
-    english = !english
-    try { localStorage.setItem(key, english ? 'en' : 'zh') } catch {}
-    render()
-  })
-  render()
-})()
-</script><!-- /case-home --></html>
+<!-- /case-home --></html>

@@ -6,7 +6,10 @@ from html import escape, unescape
 
 root = Path(__file__).resolve().parents[1]
 home = root / 'index.html'
-catalog = home.read_text()
+def strip_language(page):
+    return re.sub(r'<!-- language -->.*?<!-- /language -->', '', page, flags=re.S)
+
+catalog = strip_language(home.read_text())
 specs = {}
 prompts = {}
 dimensions = json.loads((root / 'scripts/dimensions.json').read_text())
@@ -46,10 +49,14 @@ def language_script(page, folder):
     code = language.replace('EN_MESSAGES', encode(messages)).replace('EN_PROMPT', encode(prompt.read_text().strip() if prompt.exists() else ''))
     return '<script>\n' + code + '</script>'
 
-before, after = updated.split('<!-- language -->')
-after = after.split('<!-- /language -->')[1]
-updated = before + '<!-- language -->' + language_script(before, root) + '<!-- /language -->' + after
-if updated != catalog:
+def localize(page, folder):
+    # 在浏览器解析标题和正文之前加载译文，保留 charset 在文件开头。
+    script = '<!-- language -->' + language_script(page, folder) + '<!-- /language -->'
+    pos = page.index('<title>')
+    return page[:pos] + script + page[pos:]
+
+updated = localize(updated, root)
+if updated != home.read_text():
     home.write_text(updated)
 
 start, end = '<!-- case-home -->', '<!-- /case-home -->'
@@ -61,7 +68,7 @@ player = (scripts / 'score.js').read_text()
 existing = {'gravity-maze', 'deep-sea'}
 for path in sorted((root / 'cases').glob('*/index.html')):
     original = path.read_text()
-    page = re.sub(start + '.*?' + end, '', original, flags=re.S)
+    page = re.sub(start + '.*?' + end, '', strip_language(original), flags=re.S)
     favicon = '<link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">'
     if favicon not in page:
         page = page.replace('<title>', favicon + '\n<title>', 1)
@@ -82,13 +89,13 @@ for path in sorted((root / 'cases').glob('*/index.html')):
     content = content.replace('DIMENSION_TAG', dimension_tag(slug))
     content = content.replace('PROMPT_DISABLED', '' if prompts[slug] else 'disabled')
     content = content.replace('PROMPT_TEXT', escape(prompts[slug]) or '提示词待补充')
-    content += language_script(page + content, path.parent)
     marker = '</body>' if '</body>' in page else '</html>'
     assert marker in page, path
     pos = page.rindex(marker)
     page = page[:pos] + start + content + end + page[pos:]
     if slug == 'gravity-maze':
         page = page.replace('</dialog>', start + link + end + '</dialog>', 1)
+    page = localize(page, path.parent)
     if original != page:
         path.write_text(page)
         print(slug)
