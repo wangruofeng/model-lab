@@ -55,8 +55,8 @@ def language_script(page, folder):
 def localize(page, folder):
     # 在浏览器解析标题和正文之前加载译文，保留 charset 在文件开头。
     script = '<!-- language -->' + language_script(page, folder) + '<!-- /language -->'
-    loader = loading.replace('IS_CASE_PAGE', json.dumps(folder != root))
-    script += '<!-- loading -->' + loader + '<!-- /loading -->'
+    if folder != root:
+        script += '<!-- loading -->' + loading + '<!-- /loading -->'
     pos = page.index('<title>')
     return page[:pos] + script + page[pos:]
 

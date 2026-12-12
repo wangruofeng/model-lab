@@ -128,38 +128,32 @@ html[data-lab-loading]::after{
 }
 @keyframes lab-spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){html[data-lab-loading]::after{animation:none}}
+html[data-lab-loading="done"]::before,html[data-lab-loading="done"]::after{
+  opacity:0;transition:opacity .18s ease-out;pointer-events:none;
+}
 </style>
 <script>
 ;(() => {
   const root = document.documentElement
-  let timeout
-  function finish() {
+  root.dataset.labLoading = 'active'
+  root.setAttribute('aria-busy', 'true')
+  function clear() {
     clearTimeout(timeout)
-    root.removeAttribute('data-lab-loading')
+    delete root.dataset.labLoading
     root.removeAttribute('aria-busy')
   }
-  function start() {
-    root.setAttribute('data-lab-loading', '')
-    root.setAttribute('aria-busy', 'true')
-    clearTimeout(timeout)
-    // 导航被取消或资源请求挂起时，仍可返回和重试。
-    timeout = setTimeout(finish, 20000)
-  }
-  window.addEventListener('pagehide', finish)
-  if (true) {
-    start()
-    window.addEventListener('load', () => {
-      // WebGL 案例在动画循环里绘制，等首帧提交后再露出场景。
-      requestAnimationFrame(() => requestAnimationFrame(finish))
-    }, {once:true})
-  } else {
-    window.addEventListener('click', event => {
-      const link = event.target.closest?.('nav a[data-model]')
-      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
-          event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return
-      start()
-    })
-  }
+  // 资源请求挂起时仍可返回或重试。
+  const timeout = setTimeout(clear, 20000)
+  window.addEventListener('pagehide', clear, {once:true})
+  window.addEventListener('load', () => {
+    // 给场景的动画循环留出首帧绘制时间。
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!root.hasAttribute('data-lab-loading')) return
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return clear()
+      root.dataset.labLoading = 'done'
+      setTimeout(clear, 200)
+    }))
+  }, {once:true})
 })()
 </script>
 <!-- /loading --><title>云海天文钟 · Aether Observatory</title>
