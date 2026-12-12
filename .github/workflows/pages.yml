@@ -1,0 +1,15 @@
+name: Cloudflare Pages
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Model Lab production build
+        env:
+          DEPLOY_HOOK: ${{ secrets.MODEL_LAB_DEPLOY_HOOK }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 -X POST "$DEPLOY_HOOK" |
+            jq -e '.success == true'

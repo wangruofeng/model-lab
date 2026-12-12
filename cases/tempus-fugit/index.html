@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<link rel="icon" type="image/svg+xml" href="../../brand/favicon.svg?v=1">
+<title>流金神谕 · TEMPUS FUGIT</title>
+<link rel="preload" as="image" href="poster.jpg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f4ce88;--ink:#090b0b;--edge:clamp(24px,5vw,98px);--floor:calc(clamp(22px,4.8vh,68px) + env(safe-area-inset-bottom))}
+html,body{margin:0;background:var(--ink);width:100%;height:100%;overflow:hidden}
+body{font:14px system-ui,sans-serif;color:#fff7e8;user-select:none;-webkit-user-select:none}
+button{border:none;color:inherit;background:none;cursor:pointer;padding:0;font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+[hidden]{display:none!important}
+.theatre,video,.veil{position:absolute;inset:0;width:100%;height:100%}
+.theatre{isolation:isolate;overflow:hidden}
+.theatre:before{content:"";position:absolute;inset:-16%;background:url(poster.jpg) center/cover;filter:blur(52px) brightness(.22);z-index:-1}
+video{display:block;object-fit:contain;cursor:pointer;touch-action:manipulation}
+.opening video{object-fit:cover;object-position:51% 50%}
+.veil{pointer-events:none;background:linear-gradient(to bottom,rgba(2,5,5,.78),transparent 18%,transparent 74%,rgba(5,7,7,.94))}
+.opening .veil{background:linear-gradient(180deg,#050808bf,transparent 20%,transparent 57%,#090c0e26 70%,#050708e8),linear-gradient(38deg,#030608c9,transparent 44%)}
+body:not(.case-immersive) .case-bar{box-sizing:content-box;height:66px;padding-inline:calc(var(--edge) - 8px);color:#f7f1e6;background:transparent;border:0;text-shadow:0 1px 8px #000}
+body .case-bar .case-credit{color:#f1e9decc;letter-spacing:.08em}
+body .case-bar .prompt-open{border-color:#ebd3ac66;border-radius:3px;color:#fae5bf;padding:5px 10px}
+body .case-bar :is(button[aria-pressed=true],a:hover,button:hover){color:var(--gold)}
+body .case-audio[aria-pressed=false]{opacity:.83}
+body:not(.playing) .case-audio svg path{animation-play-state:paused}
+body:not(.playing) .case-audio svg path:nth-child(2){transform:scaleY(.62)}
+body .case-bar .case-screen{margin-left:14px}
+.title{position:absolute;pointer-events:none;left:var(--edge);bottom:calc(var(--floor) + clamp(92px,13vh,172px));text-shadow:0 3px 24px #080604}
+.title div{display:flex;align-items:center;gap:14px;color:var(--gold);font:clamp(12px,1.12vw,19px) Georgia,serif;letter-spacing:.36em}
+.title svg{width:2.05em;stroke:currentColor;fill:none;stroke-width:1.4}
+h1{margin:13px 0 0 -.045em;font:400 clamp(44px,5vw,91px)/1.2 "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;letter-spacing:.165em}
+body:not(.opening) .title{display:none}
+.transport{display:flex;align-items:center;gap:clamp(18px,2.25vw,42px);position:absolute;bottom:var(--floor);left:var(--edge);right:var(--edge)}
+.transport button{display:flex;align-items:center;justify-content:center;flex:none;height:46px;min-width:38px;touch-action:manipulation}
+.transport button:hover{color:var(--gold)}
+#play{gap:14px;letter-spacing:.16em}
+#play i{width:54px;height:54px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold);background:#1717114d}
+#play:hover i,.opening #play i{background:var(--gold);color:#241b0e}
+.opening #play:hover i{background:#ffe3ae}
+#play svg{width:22px;height:22px;fill:currentColor}
+.buffering #play svg{display:none}
+.buffering #play i:after{content:"";width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.buffering #play i:after{animation:none}}
+#restart{margin-right:-6px}
+#restart svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.6;width:22px}
+time{font:13px ui-monospace,"SFMono-Regular",monospace;letter-spacing:.048em;font-variant-numeric:tabular-nums}
+time b{font-weight:400;color:#f8eee29c}
+.rail{height:42px;position:relative;flex:1;display:flex;align-items:center;--loaded:0%}
+.rail:before{content:"";width:100%;height:2px;background:linear-gradient(to right,var(--gold) var(--loaded),#f4ecdaaa var(--loaded) var(--buffered,0%),#f4ecda55 var(--buffered,0%))}
+.rail:after{content:"";position:absolute;left:var(--loaded);transform:translateX(-50%);height:10px;width:10px;border-radius:50%;pointer-events:none;background:#fff4d3;box-shadow:0 0 10px #ffc76088}
+.rail:focus-within{outline:1px solid #ebcd9959;outline-offset:3px}
+#seek{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;appearance:none;cursor:pointer;touch-action:none}
+#seek::-webkit-slider-thumb{appearance:none;width:1px;height:42px}
+.rail .mark{position:absolute;left:var(--at);transform:translateX(-50%);min-width:0;width:min(24px,5.65%);height:30px}
+.mark:before{content:"";display:block;width:7px;height:7px;transform:rotate(45deg);background:#262621;border:1px solid #cebb96}
+.mark:is(:hover,:focus-visible,.past):before{background:var(--gold);border-color:var(--gold)}
+.mark:after{position:absolute;bottom:calc(100% + 10px);content:attr(aria-label);font-size:12px;letter-spacing:.08em;white-space:nowrap;background:#100e0bd9;color:#fff2cd;padding:6px 12px;opacity:0;pointer-events:none}
+.mark:is(:hover,:focus-visible):after{opacity:1}
+#problem{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#101110ef;border:1px solid #f4ce884d;border-radius:8px;padding:14px 24px;text-align:center;width:min(320px,88vw);line-height:2}
+#problem a,#problem button{color:var(--gold);padding:8px 12px;text-decoration:underline;text-underline-offset:4px}
+.quiet .transport,.quiet:not(.case-immersive) .case-bar,.quiet .veil,.case-immersive .veil{opacity:0;pointer-events:none}
+.quiet video{cursor:none}
+.case-immersive video{object-fit:contain}
+.case-immersive .title{display:none}
+@media (prefers-reduced-motion:no-preference){.transport,.case-bar,.veil{transition:opacity .38s}#play i{transition:background .24s}}
+@media (max-aspect-ratio: 7/5){
+  .opening video{height:min(100%,76vw);top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 82%,transparent)}
+  .case-immersive.opening video{height:100%;mask-image:none}
+}
+@media(max-width:760px){
+  :root{--edge:5vw;--floor:calc(30px + env(safe-area-inset-bottom))}
+  body:not(.case-immersive) .case-bar{height:54px;padding-inline:12px}
+  body .case-bar .case-screen{margin-left:0}
+  body .case-bar .case-credit{letter-spacing:.02em}
+  body .case-bar .prompt-open{padding:5px 7px}
+  #play{gap:10px;letter-spacing:.1em;font-size:13px}
+  #play i{height:46px;width:46px}
+  .transport{gap:14px}
+  time{font-size:12px}
+  .title{bottom:calc(var(--floor) + 97px)}
+}
+@media(max-width:560px), (max-aspect-ratio: 4/5){
+  .transport{display:grid;grid-template-columns:auto 1fr auto;gap:9px 20px}
+  .rail{grid-area:1/1/2/4}
+  .rail .mark{width:min(30px,5.65%)}
+  time{text-align:right}
+  .title{left:50%;width:max-content;top:calc(25% + env(safe-area-inset-top)/2);transform:translate(-50%,-50%);bottom:auto;text-align:center}
+  .title div{justify-content:center;font-size:11px;gap:9px}
+  h1{font-size:clamp(33px,10vw,56px);margin-top:8px;padding-left:.15em}
+  .opening video{height:73vw;top:54%}
+  .opening .veil{background:linear-gradient(#0304054d,transparent 40%,transparent 62%,#0507075e)}
+}
+@media(max-height:530px){
+  :root{--floor:calc(10px + env(safe-area-inset-bottom))}
+  body:not(.case-immersive) .case-bar{height:46px}
+  .title{bottom:calc(var(--floor) + 59px);top:auto;left:var(--edge);transform:none}
+  h1{font-size:27px;margin:3px 0 0}
+  .title div{font-size:9px;gap:6px}
+  #play i{height:37px;width:37px}
+  .transport{display:flex;gap:15px}
+  .transport #play span,time b{display:none}
+}
+@media(max-height:670px) and (max-width:560px) and (orientation:portrait){
+  .title{top:22%}
+  :root{--floor:calc(10px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ body:not(.case-immersive) .case-bar{padding-inline:4px}
+ body .case-bar .case-credit{font-size:9px}
+ body .case-bar .prompt-open{padding-inline:4px}
+}
+</style>
+</head>
+<body data-scene="tempus-fugit" data-audio="timeline" class="opening">
+<div class="theatre" role="main" aria-label="流金神谕，有声短片">
+  <video playsinline preload="metadata" poster="poster.jpg" data-stream="" aria-label="机械先知触碰悬浮的水晶沙漏，金液浸染黑袍，嫩芽从金液里长出，开出一朵白花"></video>
+  <div class="veil"></div>
+  <div class="title">
+    <div><svg viewBox="0 0 40 48" aria-hidden="true"><circle cx="20" cy="24" r="17.5"/><path d="M20 0v6m0 36v6M7 10h26M7 38h26M10 11q2 9 10 13-8 4-10 13m20-26q-2 9-10 13 8 4 10 13"/><path fill="currentColor" stroke="none" d="M15 16h10l-5 6zm5 14-5 5h10z"/><circle cx="20" cy="27" r=".8"/></svg>TEMPUS FUGIT</div>
+    <h1>流金神谕</h1>
+  </div>
+  <div class="transport" role="group" aria-label="播放控制">
+    <button id="play" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></i><span aria-live="polite">有声播放</span></button>
+    <div class="rail">
+      <input id="seek" type="range" aria-label="播放进度" min="0" max="26" step="0.001" value="0">
+    </div>
+    <time><span id="now">00:00</span><b> / 00:26</b></time>
+    <button type="button" id="restart" aria-label="从头重播" title="从头重播"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10a8.6 8.6 0 1 1 1.3 7M3.5 4v6h6"/></svg></button>
+  </div>
+  <div id="problem" hidden role="alert"><div>视频加载失败，请检查网络</div><button type="button" id="retry">重新加载</button><a href="tempus-fugit.mp4">直接播放 MP4</a></div>
+</div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const $=s=>document.querySelector(s)
+  const video=$('video'),play=$('#play'),seek=$('#seek'),rail=$('.rail'),bar=$('.case-audio')
+  const {classList:classes}=document.body
+  const duration=Number(seek.max)
+  const cues=[[2.35,'隐入石柱'],[5.28,'抬手'],[8,'触碰水晶'],[9.5,'金液落肩'],[12.5,'先知微笑'],
+    [17.86,'金滴落下'],[19.8,'嫩芽舒叶'],[23.6,'白花盛开']]
+  const marks=cues.map(([t,name])=>{
+    const button=document.createElement('button')
+    button.className='mark'
+    button.style.setProperty('--at',t/duration*100+'%')
+    button.setAttribute('aria-label',name+' · '+t+' 秒')
+    button.onclick=()=>jump(t)
+    rail.appendChild(button)
+    return button
+  })
+  const problem=$('#problem'),stream=location.protocol==='file:'?'':video.dataset.stream
+  const direct=$('#problem a').href
+  let timeout,raf,watchdog,loading=false,attempt=0,usingParts=false
+  let dragging=false,resume=false,playhead=0,cachePending=false,playAfterCache=false
+  let feed=()=>{},dispose=()=>{}
+
+  // 静态站不一定支持 HTTP Range。首屏只取初始化信息和第一秒，之后按播放位置取片。
+  function attachParts(codec){
+    const media=new MediaSource(),url=URL.createObjectURL(media)
+    const requests=new AbortController()
+    const appended=new Set(),pending=new Set(),ready=new Map()
+    let buffer,started=false,first=0
+    video.src=url
+    dispose=()=>{
+      requests.abort()
+      URL.revokeObjectURL(url)
+      feed=dispose=()=>{}
+    }
+    async function fetchPart(index){
+      pending.add(index)
+      try{
+        const file=index===-1?'init.mp4':index+'.m4s'
+        const res=await fetch(stream+file,{signal:requests.signal})
+        if(!res.ok)throw new Error(String(res.status))
+        const bytes=await res.arrayBuffer()
+        if(requests.signal.aborted)return
+        pending.delete(index)
+        ready.set(index,bytes)
+        pump()
+      }catch{
+        if(!requests.signal.aborted)fallback()
+      }
+    }
+    function pump(){
+      if(requests.signal.aborted)return
+      const order=[-1]
+      for(let i=0;i<(started?duration:1);i++)order.push((first+i)%duration)
+      // 允许并行下载，按时间顺序送入解码器。慢片未到时只预取紧随其后的两片。
+      const queue=order.filter(i=>!appended.has(i)).slice(0,3)
+      for(const i of queue){
+        if(pending.size>=3)break
+        if(!pending.has(i)&&!ready.has(i))fetchPart(i)
+      }
+      if(!buffer||buffer.updating||media.readyState!=='open')return
+      if(appended.size===duration+1){media.endOfStream();return}
+      const next=queue[0]
+      if(!ready.has(next))return
+      try{
+        buffer.appendBuffer(ready.get(next))
+        ready.delete(next)
+        appended.add(next)
+      }catch{fallback()}
+    }
+    media.addEventListener('sourceopen',()=>{
+      if(requests.signal.aborted||buffer)return
+      try{
+        media.duration=duration
+        buffer=media.addSourceBuffer(codec)
+        buffer.onupdateend=()=>{updateBuffered();pump()}
+        pump()
+      }catch{fallback()}
+    },{once:true})
+    feed=t=>{
+      started=true
+      // 跳转时从目标前一片开始，覆盖跨越关键帧边界的 AAC 采样。
+      first=Math.max(0,Math.min(duration-1,Math.floor(t))-1)
+      pump()
+    }
+    pump()
+  }
+  function load(parts){
+    dispose()
+    usingParts=Boolean(parts&&stream&&!navigator.connection?.saveData)
+    const codec='video/mp4; codecs="avc1.64002A, mp4a.40.2"'
+    if(usingParts&&window.MediaSource?.isTypeSupported(codec)){
+      attachParts(codec)
+    }else if(usingParts&&video.canPlayType('application/vnd.apple.mpegurl')){
+      video.src=stream+'film.m3u8'
+    }else{
+      usingParts=false
+      // 线上弱网或不支持分片时使用可渐进播放的小文件，离线仍用原片。
+      video.src=stream?'lite.mp4':direct
+    }
+  }
+  function fail(message){
+    attempt++
+    if(cachePending)dispose()
+    video.pause()
+    setLoading(false)
+    problem.querySelector('div').textContent=message
+    problem.hidden=false
+    display()
+  }
+  function fallback(){
+    if(!usingParts)return fail('视频加载失败，请检查网络')
+    const shouldPlay=loading||!video.paused
+    attempt++
+    setLoading(false)
+    load(false)
+    if(shouldPlay)start()
+  }
+  function setLoading(active){
+    if(active===loading)return
+    loading=active
+    clearTimeout(watchdog)
+    classes.toggle('buffering',loading)
+    play.setAttribute('aria-busy',String(loading))
+    if(loading)watchdog=setTimeout(()=>usingParts?fallback():fail('视频加载超时，请重试'),usingParts?8000:15000)
+    display()
+  }
+  function wake(){
+    clearTimeout(timeout)
+    classes.remove('quiet')
+    if(!loading&&!video.paused)timeout=setTimeout(()=>classes.add('quiet'),1800)
+  }
+  function paint(){
+    const t=video.readyState?video.currentTime:playhead
+    if(video.readyState)playhead=t
+    $('#now').textContent='00:'+String(video.ended?duration:Math.floor(t)).padStart(2,'0')
+    rail.style.setProperty('--loaded',Math.min(100,t/duration*100)+'%')
+    if(!dragging)seek.value=t
+    seek.setAttribute('aria-valuetext',t.toFixed(2)+' 秒')
+    marks.forEach((button,i)=>button.classList.toggle('past',t>=cues[i][0]))
+  }
+  function progress(){
+    paint()
+    if(!loading&&!video.paused)raf=requestAnimationFrame(progress)
+  }
+  function display(){
+    const running=!loading&&!video.paused
+    classes.toggle('playing',running)
+    const action=loading?'正在缓冲':running?'暂停':video.ended?'重播':classes.contains('opening')?(video.muted?'静音播放':'有声播放'):'继续播放'
+    play.setAttribute('aria-label',action)
+    play.querySelector('span').textContent=action
+    play.querySelector('path').setAttribute('d',running?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3 21 12 6 21Z')
+    bar.setAttribute('aria-pressed',String(!video.muted))
+    bar.title=video.muted?'开启声音':'关闭声音'
+    bar.setAttribute('aria-label',bar.title)
+    bar.querySelector('span').textContent=video.muted?'已静音':'声音已开'
+    cancelAnimationFrame(raf)
+    progress()
+    wake()
+  }
+  async function start(){
+    if(cachePending){playAfterCache=true;return}
+    const id=++attempt
+    if(!problem.hidden){
+      problem.hidden=true
+      load(true)
+    }
+    try{
+      if(video.ended)jump(0)
+      feed(playhead)
+      setLoading(true)
+      await video.play()
+    }catch(e){
+      if(id!==attempt)return
+      if(e.name==='AbortError')setLoading(false)
+      else if(e.name==='NotAllowedError')fail('浏览器已暂停播放，请点击重试')
+      else fallback()
+    }
+  }
+  function toggle(){
+    if(loading)return
+    if(video.paused)start()
+    else video.pause()
+  }
+  async function position(){
+    if(!video.readyState||cachePending)return
+    // 某些静态服务器返回 200 整片，浏览器可播放却只允许跳到 0 秒。
+    // 仅在这种情况下且确实需要跳转时，才将备用视频读入内存。
+    const ranges=video.seekable
+    if(!playhead||!video.currentSrc.endsWith('/lite.mp4')||(ranges.length&&ranges.end(0)>0)){
+      video.currentTime=playhead
+      return
+    }
+    attempt++
+    cachePending=true
+    playAfterCache=!video.paused
+    const request=new AbortController()
+    let url
+    dispose=()=>{
+      request.abort()
+      if(url)URL.revokeObjectURL(url)
+      cachePending=false
+      dispose=()=>{}
+    }
+    video.removeAttribute('src')
+    video.load()
+    setLoading(true)
+    try{
+      const res=await fetch('lite.mp4',{signal:request.signal,cache:'force-cache'})
+      if(!res.ok)throw new Error(String(res.status))
+      const file=await res.blob()
+      if(request.signal.aborted)return
+      cachePending=false
+      url=URL.createObjectURL(file)
+      video.src=url
+      if(playAfterCache&&!document.hidden)start()
+      else setLoading(false)
+    }catch{
+      if(!request.signal.aborted)fail('视频加载失败，请检查网络')
+    }
+  }
+  function jump(t){
+    classes.remove('opening')
+    playhead=Math.max(0,Math.min(duration,t))
+    feed(playhead)
+    position()
+    display()
+  }
+  play.onclick=video.onclick=toggle
+  $('#retry').onclick=start
+  $('#restart').onclick=()=>{jump(0);start()}
+  bar.onclick=()=>{video.muted=!video.muted}
+  // 换源会重置 currentTime，等新文件的时间轴就绪后再定位。
+  video.onloadedmetadata=()=>{if(playhead>0)position()}
+  video.onplaying=()=>{classes.remove('opening');setLoading(false);display()}
+  video.onwaiting=()=>{if(!video.paused)setLoading(true)}
+  video.onpause=()=>{if(video.paused&&!cachePending)setLoading(false);display()}
+  video.onended=video.onvolumechange=display
+  function updateBuffered(){
+    const ranges=video.buffered
+    let end=0
+    for(let i=0;i<ranges.length;i++){
+      if(ranges.start(i)<=video.currentTime+.05&&ranges.end(i)>=video.currentTime){
+        end=ranges.end(i)
+        break
+      }
+    }
+    rail.style.setProperty('--buffered',Math.min(100,end/duration*100)+'%')
+  }
+  video.onprogress=updateBuffered
+  video.onseeked=()=>{paint();updateBuffered()}
+  video.onerror=()=>{if(video.error)fallback()}
+  seek.onpointerdown=()=>{
+    dragging=true
+    resume=!video.paused
+    video.pause()
+  }
+  function release(){
+    if(!dragging)return
+    dragging=false
+    if(resume)start()
+  }
+  window.addEventListener('pointerup',release)
+  window.addEventListener('pointercancel',release)
+  seek.oninput=()=>jump(Number(seek.value))
+  document.addEventListener('pointermove',wake)
+  document.addEventListener('focusin',wake)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()})
+  $('#case-prompt').addEventListener('beforetoggle',e=>{if(e.newState==='open')video.pause()})
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey||e.target.closest('.prompt-panel')||$('#case-prompt').matches(':popover-open'))return
+    wake()
+    if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
+    if(e.code==='KeyM')bar.click()
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      jump(video.currentTime+(e.key==='ArrowRight'?.1:-.1))
+    }
+  })
+  load(true)
+  display()
+})
+</script>
+<!-- case-home --><style>
+.case-bar{position:fixed;z-index:1000;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:52px;padding:env(safe-area-inset-top) 3vw 0;background:#101619ed;color:#f4f2ec;border-bottom:1px solid #ffffff25;font:12px system-ui;box-sizing:content-box;letter-spacing:.04em}
+.case-bar .case-home,.case-bar .case-audio,dialog .case-home{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:inherit;font:inherit;text-decoration:none;background:none;border:0;width:auto;height:44px;cursor:pointer;padding:0 8px;white-space:nowrap}
+.case-bar .case-credit{position:absolute;left:50%;transform:translateX(-50%);color:#bdc5c4;font:12px system-ui;white-space:nowrap}
+.case-bar :is(a,button):hover,.case-bar button[aria-pressed=true]{color:#cbe8ae;background:none}
+.case-bar svg,dialog .case-home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.case-bar .case-home:focus-visible,dialog .case-home:focus-visible{outline:2px solid currentColor}
+@media(min-width:561px){.case-bar .case-home svg,dialog .case-home svg{display:none}}
+.case-audio svg path{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+
+.case-audio[aria-pressed=true] path{animation:pulse-bars .68s ease-in-out alternate infinite}
+.case-audio[aria-pressed=true] path:nth-child(2n){animation-delay:-.45s}
+@keyframes pulse-bars{to{transform:scaleY(.35)}}
+}
+@media(max-width:520px){.case-bar{padding-inline:2vw}.case-bar .case-credit{font-size:10px}.case-bar .case-audio{width:44px}.case-bar .case-audio span{display:none}.case-bar .case-home{gap:4px;padding-left:3px}}
+@media(max-width:355px){.case-home span{display:none}.case-bar .case-home{width:44px}}
+body{--bar-offset:calc(52px + env(safe-area-inset-top))}
+body>header{top:calc(var(--bar-offset) + min(3vh,24px))}
+body[data-scene="astronomical-clock"]>aside,body[data-scene="neon-rain"]>aside{top:calc(var(--bar-offset) + min(3vh,24px))}
+body[data-scene="eco-tower"] main{top:max(19%,calc(var(--bar-offset) + 73px))}
+@media(max-width:760px){body[data-scene="eco-tower"] main{top:calc(var(--bar-offset) + 68px)}}
+@media(max-height:690px){body[data-scene="eco-tower"] main p{display:none}body[data-scene="eco-tower"] main h1{font-size:24px;margin:3px 0}}
+@media(max-width:520px){
+.case-bar .case-audio{width:auto;gap:4px;padding:0 3px;font-size:11px}
+.case-bar .case-audio span{display:inline}
+}
+.case-audio[data-waiting=true]{color:#ffdb96}
+body .case-bar .case-credit{display:flex;align-items:center;gap:12px}
+.case-bar .prompt-open,.prompt-panel button{all:unset;cursor:pointer;color:#cbe8ae;font:12px system-ui;padding:6px 10px;border:1px solid #cbe8ae55;border-radius:6px}
+.prompt-open:focus-visible,.prompt-panel button:focus-visible{outline:2px solid currentColor}
+@media(max-width:520px){
+ body .case-bar .case-credit{gap:5px}
+ .case-bar .prompt-open{font-size:11px;padding:6px}
+}
+@media(max-width:430px){
+ body .case-bar .case-home span,body .case-bar .case-audio span{display:none}
+ body .case-bar .case-home,body .case-bar .case-audio{width:36px;padding:0}
+}
+.prompt-panel[popover]{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(620px,92vw);height:fit-content;max-height:75dvh;overflow:auto;background:#141d20;color:#edf2ed;border:1px solid #ffffff30;border-radius:14px;padding:0;text-align:left;letter-spacing:normal;font:14px system-ui;user-select:text;-webkit-user-select:text}
+.prompt-panel::backdrop{background:#030709aa}
+.prompt-panel .prompt-heading{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#141d20;padding:18px 22px;border-bottom:1px solid #ffffff20;font-size:18px}
+.prompt-panel .prompt-copy{margin-left:auto;margin-right:8px;background:#cbe8ae;color:#142019;text-align:center;min-width:60px}
+.prompt-panel .prompt-copy:disabled{opacity:.45;cursor:default}
+.prompt-panel .case-dimension{background:#cbe8ae14;color:#cbe8ae;border-radius:4px;padding:5px 9px}
+.prompt-panel .prompt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#bdc5c4;font:12px system-ui;margin:18px 22px}
+.prompt-panel .prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:18px 22px 26px}
+.case-bar .case-screen{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;border-radius:50%}
+.case-bar .case-screen:focus-visible{outline:2px solid currentColor}
+.case-bar .case-screen svg{width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}
+.case-bar:has(.case-screen) .case-audio{margin-left:auto}
+@media(max-width:560px){
+ body .case-bar:has(.case-screen) .case-audio span,body .case-bar:has(.case-screen) .case-home span{display:none}
+ body .case-bar:has(.case-screen) .case-credit{left:calc(50% - 20px)}
+ body .case-bar:has(.case-screen) .case-audio,body .case-bar:has(.case-screen) .case-home{width:36px;padding:0}
+}
+body.case-immersive .case-bar{inset:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) auto auto;height:auto;padding:0;background:none;border:0;visibility:visible;opacity:1}
+body.case-immersive .case-bar .case-screen{background:#10161999;color:white;opacity:.62}
+body.case-immersive .case-bar .case-screen:is(:hover,:focus-visible){opacity:1}
+body.case-immersive .case-bar>:not(.case-screen),
+body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#notice){display:none!important}
+</style>
+<div class="case-bar" role="navigation" aria-label="案例导航">
+<a class="case-home" href="../../index.html" aria-label="返回案例首页">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>案例首页</span></a>
+<span class="case-credit">GPT-6.3 Astra · 超高推理<button type="button" class="prompt-open" popovertarget="case-prompt">提示词</button></span>
+<button type="button" class="case-audio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6"/><path d="M7.5 5v14"/><path d="M12 2v20"/><path d="M16.5 6v12"/><path d="M21 9v6"/></svg><span>配乐</span></button>
+<!-- screen-start -->
+<button type="button" class="case-screen" title="进入全屏" aria-label="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+<!-- screen-end -->
+</div>
+<div id="case-prompt" class="prompt-panel" popover role="dialog" aria-label="案例提示词">
+<div class="prompt-heading">提示词<button type="button" class="prompt-copy" aria-live="polite" >复制提示词</button><button type="button" popovertarget="case-prompt" popovertargetaction="hide">关闭</button></div>
+<div class="prompt-meta">GPT-6.3 Astra · 超高推理 <span class="case-dimension" data-label="多材质物理交互">评测维度 · 多材质物理交互</span></div>
+<div class="prompt-text">电影级 IMAX 3D 渲染（虚幻引擎 5 路径追踪与 Octane 渲染质感），《沙丘》与《银翼杀手2049》融合的暗黑神圣科幻美学，极致微距景深。 幽暗的古代黑曜石神殿中，一座悬浮在半空的精密异星青铜与水晶双锥沙漏正在缓慢自转，水晶外壁上蚀刻着清晰的反光立体拉丁铭文“TEMPUS FUGIT”。沙漏上半球装满发光的液态黄金沙，正一粒粒滴落。 一位身穿半透明哑光黑丝绸长袍、戴着半张裂纹白瓷面具的机械先知从画面左侧缓步走入，他经过一根刻满浮雕的巨型黑曜石柱完全遮挡 1 秒后重新出现（面具裂纹与丝绸褶皱完全一致），抬起由精密碳纤维与黄金关节构成的机械手指，轻轻触碰沙漏水晶壁。 **【物理因果与神级细节】**：指尖触碰的瞬间，水晶外壁出现蛛网状裂纹并向外炸裂飞溅；内部的液态黄金如失重熔岩般倾泻而出，溅落在先知肩膀的哑光黑丝绸长袍上——丝绸受重力和液体表面张力影响瞬间向下垂坠，原本哑光的黑丝绸被液态黄金浸染成高亮的流动金箔质感，同时升腾起细密的金色星尘烟雾；机械先知露出面具下的半张仿生人脸，瞳孔瞬间收缩并映出飞溅的金光，嘴角微动露出一丝敬畏的微笑。镜头全程保持极具电影感的弧形推近（Arc Dolly-in）。 **【音效与神级声场】**：空灵宏大的低频管风琴圣咏底噪。水晶清脆炸裂声、粘稠液态黄金倾倒浸润丝绸的厚重流体声、金属关节细微的伺服电机声，与画面动作毫秒级精准同步。
+
+【续篇 · 生命萌发】先知微笑后垂下眼睛，镜头顺着他的视线移向肩头。最后一滴液态黄金落回浸金的黑丝，在表面荡开一圈涟漪。一株嫩芽从落点破出，叶子带着小金珠依次展开，花苞在先知眼前慢慢绽放成一朵白花。金色花粉从花蕊间升起，呼应最初从沙漏中落下的金沙。让镜头在花朵上停留，先知的微笑留在虚焦的背景里。伴随水滴、叶片和花瓣展开的细响，管风琴与合唱渐渐消散，画面缓缓暗下。</div>
+</div>
+<script>
+(()=>{
+  const panel = document.getElementById('case-prompt')
+  const button = panel.querySelector('.prompt-copy')
+  const source = panel.querySelector('.prompt-text')
+  let reset
+  button.addEventListener('click', async () => {
+    clearTimeout(reset)
+    try {
+      await navigator.clipboard.writeText(source.textContent)
+      button.textContent = '已复制'
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(source)
+      button.textContent = '请手动复制'
+      try {
+        if (document.execCommand('copy')) {
+          selection.removeAllRanges()
+          button.textContent = '已复制'
+        }
+      } catch {
+        // 保留选区，方便手动复制。
+      }
+    }
+    reset = setTimeout(() => { button.textContent = '复制提示词' }, 2000)
+  })
+})()
+</script>
+<!-- screen-start -->
+<script>
+(()=>{
+  const button = document.querySelector('.case-screen')
+  const icon = button.querySelector('path')
+  const expand = icon.getAttribute('d')
+  const collapse = 'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6'
+  function setImmersive(active) {
+    document.body.classList.toggle('case-immersive', active)
+    const label = active ? '退出全屏' : '进入全屏'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    icon.setAttribute('d', active ? collapse : expand)
+  }
+  button.addEventListener('click', async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+    } else if (document.body.classList.contains('case-immersive')) {
+      setImmersive(false)
+    } else {
+      try {
+        await document.documentElement.requestFullscreen()
+      } catch {
+        setImmersive(true)
+      }
+    }
+  })
+  document.addEventListener('fullscreenchange', () => setImmersive(!!document.fullscreenElement))
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.fullscreenElement) setImmersive(false)
+  })
+})()
+</script>
+<!-- screen-end -->
+<!-- /case-home --></body>
+</html>

@@ -1,0 +1,200 @@
+<style>
+.case-bar{position:fixed;z-index:1000;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:52px;padding:env(safe-area-inset-top) 3vw 0;background:#101619ed;color:#f4f2ec;border-bottom:1px solid #ffffff25;font:12px system-ui;box-sizing:content-box;letter-spacing:.04em}
+.case-bar .case-home,.case-bar .case-audio,dialog .case-home{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:inherit;font:inherit;text-decoration:none;background:none;border:0;width:auto;height:44px;cursor:pointer;padding:0 8px;white-space:nowrap}
+.case-bar .case-credit{position:absolute;left:50%;transform:translateX(-50%);color:#bdc5c4;font:12px system-ui;white-space:nowrap}
+.case-bar :is(a,button):hover,.case-bar button[aria-pressed=true]{color:#cbe8ae;background:none}
+.case-bar svg,dialog .case-home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.case-bar .case-home:focus-visible,dialog .case-home:focus-visible{outline:2px solid currentColor}
+@media(min-width:561px){.case-bar .case-home svg,dialog .case-home svg{display:none}}
+.case-audio svg path{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+
+.case-audio[aria-pressed=true] path{animation:pulse-bars .68s ease-in-out alternate infinite}
+.case-audio[aria-pressed=true] path:nth-child(2n){animation-delay:-.45s}
+@keyframes pulse-bars{to{transform:scaleY(.35)}}
+}
+@media(max-width:520px){.case-bar{padding-inline:2vw}.case-bar .case-credit{font-size:10px}.case-bar .case-audio{width:44px}.case-bar .case-audio span{display:none}.case-bar .case-home{gap:4px;padding-left:3px}}
+@media(max-width:355px){.case-home span{display:none}.case-bar .case-home{width:44px}}
+body{--bar-offset:calc(52px + env(safe-area-inset-top))}
+body>header{top:calc(var(--bar-offset) + min(3vh,24px))}
+body[data-scene="astronomical-clock"]>aside,body[data-scene="neon-rain"]>aside{top:calc(var(--bar-offset) + min(3vh,24px))}
+body[data-scene="eco-tower"] main{top:max(19%,calc(var(--bar-offset) + 73px))}
+@media(max-width:760px){body[data-scene="eco-tower"] main{top:calc(var(--bar-offset) + 68px)}}
+@media(max-height:690px){body[data-scene="eco-tower"] main p{display:none}body[data-scene="eco-tower"] main h1{font-size:24px;margin:3px 0}}
+@media(max-width:520px){
+.case-bar .case-audio{width:auto;gap:4px;padding:0 3px;font-size:11px}
+.case-bar .case-audio span{display:inline}
+}
+.case-audio[data-waiting=true]{color:#ffdb96}
+body .case-bar .case-credit{display:flex;align-items:center;gap:12px}
+.case-bar .prompt-open,.prompt-panel button{all:unset;cursor:pointer;color:#cbe8ae;font:12px system-ui;padding:6px 10px;border:1px solid #cbe8ae55;border-radius:6px}
+.prompt-open:focus-visible,.prompt-panel button:focus-visible{outline:2px solid currentColor}
+@media(max-width:520px){
+ body .case-bar .case-credit{gap:5px}
+ .case-bar .prompt-open{font-size:11px;padding:6px}
+}
+@media(max-width:430px){
+ body .case-bar .case-home span,body .case-bar .case-audio span{display:none}
+ body .case-bar .case-home,body .case-bar .case-audio{width:36px;padding:0}
+}
+.prompt-panel[popover]{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(620px,92vw);height:fit-content;max-height:75dvh;overflow:auto;background:#141d20;color:#edf2ed;border:1px solid #ffffff30;border-radius:14px;padding:0;text-align:left;letter-spacing:normal;font:14px system-ui;user-select:text;-webkit-user-select:text}
+.prompt-panel::backdrop{background:#030709aa}
+.prompt-panel .prompt-heading{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#141d20;padding:18px 22px;border-bottom:1px solid #ffffff20;font-size:18px}
+.prompt-panel .prompt-copy{margin-left:auto;margin-right:8px;background:#cbe8ae;color:#142019;text-align:center;min-width:60px}
+.prompt-panel .prompt-copy:disabled{opacity:.45;cursor:default}
+.prompt-panel .case-dimension{background:#cbe8ae14;color:#cbe8ae;border-radius:4px;padding:5px 9px}
+.prompt-panel .prompt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#bdc5c4;font:12px system-ui;margin:18px 22px}
+.prompt-panel .prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:18px 22px 26px}
+.case-bar .case-screen{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;border-radius:50%}
+.case-bar .case-screen:focus-visible{outline:2px solid currentColor}
+.case-bar .case-screen svg{width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}
+.case-bar:has(.case-screen) .case-audio{margin-left:auto}
+@media(max-width:560px){
+ body .case-bar:has(.case-screen) .case-audio span,body .case-bar:has(.case-screen) .case-home span{display:none}
+ body .case-bar:has(.case-screen) .case-credit{left:calc(50% - 20px)}
+ body .case-bar:has(.case-screen) .case-audio,body .case-bar:has(.case-screen) .case-home{width:36px;padding:0}
+}
+body.case-immersive .case-bar{inset:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) auto auto;height:auto;padding:0;background:none;border:0;visibility:visible;opacity:1}
+body.case-immersive .case-bar .case-screen{background:#10161999;color:white;opacity:.62}
+body.case-immersive .case-bar .case-screen:is(:hover,:focus-visible){opacity:1}
+body.case-immersive .case-bar>:not(.case-screen),
+body.case-immersive>:is(header,aside,footer,main,#tools,#restore,#lines,.tag,#notice){display:none!important}
+</style>
+<div class="case-bar" role="navigation" aria-label="案例导航">
+HOME_LINK
+<span class="case-credit">MODEL_SPEC<button type="button" class="prompt-open" popovertarget="case-prompt">提示词</button></span>
+<button type="button" class="case-audio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6"/><path d="M7.5 5v14"/><path d="M12 2v20"/><path d="M16.5 6v12"/><path d="M21 9v6"/></svg><span>配乐</span></button>
+<!-- screen-start -->
+<button type="button" class="case-screen" title="进入全屏" aria-label="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+<!-- screen-end -->
+</div>
+<div id="case-prompt" class="prompt-panel" popover role="dialog" aria-label="案例提示词">
+<div class="prompt-heading">提示词<button type="button" class="prompt-copy" aria-live="polite" PROMPT_DISABLED>复制提示词</button><button type="button" popovertarget="case-prompt" popovertargetaction="hide">关闭</button></div>
+<div class="prompt-meta">MODEL_SPEC DIMENSION_TAG</div>
+<div class="prompt-text">PROMPT_TEXT</div>
+</div>
+<script>
+(()=>{
+  const panel = document.getElementById('case-prompt')
+  const button = panel.querySelector('.prompt-copy')
+  const source = panel.querySelector('.prompt-text')
+  let reset
+  button.addEventListener('click', async () => {
+    clearTimeout(reset)
+    try {
+      await navigator.clipboard.writeText(source.textContent)
+      button.textContent = '已复制'
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(source)
+      button.textContent = '请手动复制'
+      try {
+        if (document.execCommand('copy')) {
+          selection.removeAllRanges()
+          button.textContent = '已复制'
+        }
+      } catch {
+        // 保留选区，方便手动复制。
+      }
+    }
+    reset = setTimeout(() => { button.textContent = '复制提示词' }, 2000)
+  })
+})()
+</script>
+<!-- screen-start -->
+<script>
+(()=>{
+  const button = document.querySelector('.case-screen')
+  const icon = button.querySelector('path')
+  const expand = icon.getAttribute('d')
+  const collapse = 'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6'
+  function setImmersive(active) {
+    document.body.classList.toggle('case-immersive', active)
+    const label = active ? '退出全屏' : '进入全屏'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    icon.setAttribute('d', active ? collapse : expand)
+  }
+  button.addEventListener('click', async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+    } else if (document.body.classList.contains('case-immersive')) {
+      setImmersive(false)
+    } else {
+      try {
+        await document.documentElement.requestFullscreen()
+      } catch {
+        setImmersive(true)
+      }
+    }
+  })
+  document.addEventListener('fullscreenchange', () => setImmersive(!!document.fullscreenElement))
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.fullscreenElement) setImmersive(false)
+  })
+})()
+</script>
+<!-- screen-end -->
+<!-- case-audio-script -->
+<script>
+(()=>{
+document.body.dataset.scene='SCENE_SLUG'
+const control=document.querySelector('.case-audio')
+const AudioEngine=window.AudioContext||window.webkitAudioContext
+if(!AudioEngine){control.disabled=true;control.querySelector('span').textContent='音频不可用';return}
+const ctx=new AudioEngine(),master=ctx.createGain()
+master.gain.value=0
+master.connect(ctx.destination)
+let next=ctx.currentTime+.04,enabled=true,loop,pause
+MUSIC_CODE
+function display(){
+  const audible=enabled && ctx.state==='running' && !document.hidden
+  control.dataset.waiting=String(enabled&&!audible)
+  control.setAttribute('aria-pressed',String(audible))
+  control.title=audible?'关闭背景音乐':enabled?'点击页面播放配乐':'开启背景音乐'
+  control.setAttribute('aria-label',control.title)
+  control.querySelector('span').textContent=audible?'配乐已开':enabled?'点击播放':'开启配乐'
+}
+function update(){
+  clearTimeout(pause)
+  clearInterval(loop)
+  const active=enabled&&!document.hidden
+  if(active && ctx.state==='running'){
+    master.gain.setTargetAtTime(document.body.dataset.scene==='deep-sea'?.72:1,ctx.currentTime,.04)
+    schedule()
+    loop=setInterval(schedule,100)
+  }else if(!active && ctx.state==='running'){
+    master.gain.setTargetAtTime(0,ctx.currentTime,.035)
+    pause=setTimeout(()=>ctx.suspend(),300)
+  }
+  display()
+}
+function play(){
+  if(!enabled||document.hidden)return
+  if(ctx.state!=='running')ctx.resume().catch(display)
+  update()
+}
+ctx.onstatechange=update
+control.onclick=()=>{
+  if(enabled && ctx.state==='running'){
+    enabled=false
+    update()
+  }else{
+    enabled=true
+    play()
+  }
+}
+// 自动播放受限时在用户手势内恢复，手动关闭后不再自动恢复。
+function unlock(event){
+  if(!enabled || ctx.state==='running' || control.contains(event.target) || event.target.closest?.('.case-home'))return
+  play()
+}
+for(const type of ['pointerdown','touchend','click','keydown']){
+  document.addEventListener(type,unlock,{capture:true,passive:true})
+}
+document.addEventListener('visibilitychange',()=>enabled&&!document.hidden?play():update())
+window.addEventListener('pageshow',play)
+display()
+play()
+})()
+</script>

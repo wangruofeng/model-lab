@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Model Lab</title>
+  <rect width="64" height="64" rx="14" fill="#ccedaa"/>
+  <path fill="#152421" d="M8 45V18h8l10 13 10-13h8v27h-8V31L26 44 16 31v14z"/>
+  <path fill="#152421" d="M48 37h8v8h-8z"/>
+</svg>

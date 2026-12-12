@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Model Lab</title>
+  <desc id="desc">Model Lab website social preview</desc>
+  <rect width="1200" height="630" fill="#0A0A0C"/>
+  <rect x="29" y="29" width="1142" height="572" rx="20" fill="none" stroke="#28252A"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij4KICA8dGl0bGU+TW9kZWwgTGFiPC90aXRsZT4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2NjZWRhYSIvPgogIDxwYXRoIGZpbGw9IiMxNTI0MjEiIGQ9Ik04IDQ1VjE4aDhsMTAgMTMgMTAtMTNoOHYyN2gtOFYzMUwyNiA0NCAxNiAzMXYxNHoiLz4KICA8cGF0aCBmaWxsPSIjMTUyNDIxIiBkPSJNNDggMzdoOHY4aC04eiIvPgo8L3N2Zz4K" x="546" y="104" width="108" height="108"/>
+  <text x="600" y="310" fill="#F8F6F2" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700" letter-spacing="4" text-anchor="middle">MODEL LAB</text>
+  <text x="600" y="379" fill="#B9B5AF" font-family="Arial, Helvetica, sans-serif" font-size="27" text-anchor="middle">用真实案例，检验模型能力。</text>
+  <text x="600" y="558" fill="#CCEDAA" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2" text-anchor="middle">MODEL-LAB.WANGRUOFENG007.COM</text>
+</svg>
